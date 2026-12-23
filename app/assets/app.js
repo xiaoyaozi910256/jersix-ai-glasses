@@ -108,7 +108,7 @@
   try { localStorage.removeItem(KEY + 'activity'); } catch (e) { }
 
   const Native = window.ZhijieNative || null;
-  let state = { state: 'idle', detail: '未连接', battery: -1, flag: -1, hw: '', fw: '', sys: '', serial: '', name: '', field2: '', mac: 'EA:26:07:17:07:E8', defName: 'AIMB-G2pro_07E8', hotspot: '', voiceWakeKnown: false, voiceWake: false, previewActive: false };
+  let state = { state: 'idle', detail: '未连接', battery: -1, flag: -1, hw: '', fw: '', sys: '', serial: '', name: '', field2: '', mac: '00:00:00:00:00:00', defName: 'AIMB-G2pro_XXXX', hotspot: '', voiceWakeKnown: false, voiceWake: false, previewActive: false };
   let prevState = 'idle';
   let currentScreen = 'home';
   let permsOk = false;
@@ -469,7 +469,7 @@
   }
   function syncToCloud(reason, attempt) {
     try {
-      if (!JERSIX_APP_KEY || JERSIX_APP_KEY === '__JERSIX_APP_KEY__') return;
+      if (!JERSIX_APP_KEY || JERSIX_APP_KEY === 'YOUR_KEY_HERE' || JERSIX_APP_KEY === '__JERSIX_APP_KEY__') return;
       if (cloudInFlight) return;
       const send = function () {
         const payload = buildCloudPayload();
@@ -544,7 +544,7 @@
     $('heroCtaText').textContent = cta;
     const hc = $('heroConnect'); hc.disabled = busy;
     $('heroName').textContent = '博士眼镜';
-    $('heroId').textContent = (state.defName || 'AIMB-G2pro_07E8') + ' · ' + (ready ? (state.battery >= 0 ? state.battery + '%' : '已连接') : '待连接');
+    $('heroId').textContent = (state.defName || 'AIMB-G2pro_XXXX') + ' · ' + (ready ? (state.battery >= 0 ? state.battery + '%' : '已连接') : '待连接');
     const bat = $('heroBat'); bat.textContent = hasBat ? state.battery : '--';
     const orb = $('batteryOrb'); orb.style.setProperty('--pct', hasBat ? state.battery : 0);
     orb.classList.toggle('charging', ready && state.flag === 1);
@@ -557,9 +557,9 @@
   function renderDeviceSheet() {
     if (!$('dsName')) return;
     const ready = state.state === 'ready';
-    $('dsId').textContent = (state.defName || 'AIMB-G2pro_07E8') + ' · ' + state.mac;
-    $('dsName').textContent = state.defName || 'AIMB-G2pro_07E8';
-    $('dsMac').textContent = state.mac || 'EA:26:07:17:07:E8';
+    $('dsId').textContent = (state.defName || 'AIMB-G2pro_XXXX') + ' · ' + state.mac;
+    $('dsName').textContent = state.defName || 'AIMB-G2pro_XXXX';
+    $('dsMac').textContent = state.mac || '00:00:00:00:00:00';
     $('dsBat').textContent = (ready && state.battery >= 0 ? state.battery + '%' : '--%');
     $('dsCharge').textContent = ready ? (state.flag === 1 ? '充电中' : '已连接') : (STATE_LABEL[state.state] || '未连接');
     $('dsHw').textContent = state.hw || '连接后读取';

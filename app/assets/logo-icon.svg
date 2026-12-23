@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A2025"/>
+      <stop offset="0.52" stop-color="#07171D"/>
+      <stop offset="1" stop-color="#040D13"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="50%" cy="44%" r="58%">
+      <stop offset="0" stop-color="#25DCC6" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#1B97C8" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#08161D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="aurora" x1="0.08" y1="0.22" x2="0.94" y2="0.78">
+      <stop offset="0" stop-color="#E1FF6B"/>
+      <stop offset="0.30" stop-color="#5CEFC8"/>
+      <stop offset="0.62" stop-color="#42C4F7"/>
+      <stop offset="1" stop-color="#A69BFF"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2FFB7"/>
+      <stop offset="1" stop-color="#75F5D0"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="0.15 0 0 0 0  0 0.65 0 0 0  0 0 0.65 0 0  0 0 0 0.35 0" result="glowColor"/>
+      <feMerge><feMergeNode in="glowColor"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="232" fill="url(#aura)"/>
+  <circle cx="512" cy="512" r="374" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="2"/>
+  <circle cx="512" cy="512" r="326" fill="none" stroke="#B4FFF1" stroke-opacity="0.045" stroke-width="2" stroke-dasharray="2 24" stroke-linecap="round"/>
+  <g filter="url(#glow)" fill="none" stroke="url(#aurora)" stroke-width="72" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M512 516 C456 590 386 678 266 678 C126 678 112 346 256 346 C378 346 450 437 512 516 C574 595 646 678 768 678 C912 678 898 346 758 346 C640 346 566 432 512 516 Z"/>
+  </g>
+  <g fill="url(#spark)">
+    <path d="M770 198 C779 238 790 251 832 260 C790 269 779 282 770 322 C761 282 750 269 708 260 C750 251 761 238 770 198 Z"/>
+    <circle cx="846" cy="334" r="13"/>
+  </g>
+</svg>
