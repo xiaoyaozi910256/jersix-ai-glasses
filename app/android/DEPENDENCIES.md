@@ -3,8 +3,7 @@
 > 本仓库的 `app/android/` 只有 `MainActivity.java` 与 `AndroidManifest.xml`
 > 两个原生壳文件，**不是完整可构建工程**：第三方 `libs/`、`jniLibs/`、`res/`、
 > assets 语音模型、签名 `keystore` 均不含，`MainActivity.java` 引用的同包类
-> （如 `AmapClient`、`AgoraCall`、`AmapConfig`、`PreviewPlayerActivity`、
-> `MediaPlayerActivity`、`MediaButtonReceiver`、`MediaContentProvider`）也未随库提供。
+> 共 21 个同包/前端全局引用未随库提供（逐条见下表）。
 > 下表是补依赖的线索，坐标/版本为示例，**必须与自备 libs 的实际版本核对**
 > 后再构建；所有 Key、Token、keystore 由部署者自备，禁止提交到仓库。
 
@@ -17,6 +16,37 @@
 | OkHttp | 网络请求（高德 v3 接口等） | `com.squareup.okhttp3:okhttp` | 示例 4.12.0 |
 | Vosk | 离线中文语音（`org.vosk.*`） | `com.alphacephei:vosk-android` | 示例 0.3.47；模型 `vosk-model-small-cn-0.22` 需自备放入 assets |
 | AndroidX / 系统库 | WebView、蓝牙、媒体、传感器等 | Android SDK 34 | `compileSdk 34 / minSdk 26 / targetSdk 34` 为模板值，按实际工程调整 |
+
+## 缺失同包类清单（21 个，未开源 / 需自备）
+
+> 本地工作区未找到可脱敏补入的这 21 个类源码，故诚实标注未开源，不以空壳冒充实现。
+> 补齐第三方依赖（VLC/Agora/高德等）**仍不能直接编译**：必须自备下表实现（或自行重写等价类），
+> 其中 `GlassLink` 与 `WifiBridge` 含眼镜 BLE/热点协议部分，**协议部分未开源**。
+
+| # | 类 / 全局 | 用途（MainActivity 引用线索） | 状态 |
+|---|---|---|---|
+| 1 | `GlassLink` | BLE 眼镜通道：连接、指令、拍照/录像/录音触发、电量/状态回调 | 未开源，协议部分未开源，需自备 |
+| 2 | `WifiBridge` | 眼镜热点连接、相册 Wi-Fi 同步、热点 SSID 推导、媒体 MIME 判断 | 未开源，协议部分未开源，需自备 |
+| 3 | `GlassesAudioRoute` | 眼镜音频路由快照/输出设备识别与切换 | 未开源，需自备 |
+| 4 | `AiClient` | 云端大模型对话客户端（回调式） | 未开源，需自备；模型 Key 用户自填 |
+| 5 | `DeepSeekAsrClient` | 云端语音识别 ASR 客户端 | 未开源，需自备 |
+| 6 | `DoubaoAstClient` | 豆包同传/语音翻译客户端 | 未开源，需自备 |
+| 7 | `GeoIpClient` | IP 地理位置查询客户端 | 未开源，需自备 |
+| 8 | `WebSearchClient` | 联网搜索客户端 | 未开源，需自备 |
+| 9 | `IntentClassifier` | 端侧语音意图分类（模型加载/自检） | 未开源，需自备模型与实现 |
+| 10 | `AmapClient` | 高德地图 Web 服务请求客户端 | 未开源，需自备 |
+| 11 | `AmapConfig` | 高德 Web Key / 安全密钥 / 服务 Key 配置 | 未开源，需自备，禁止提交真实 Key |
+| 12 | `AgoraCall` | Agora RTC 视频通话封装 | 未开源，需自备；App ID/Token 自备 |
+| 13 | `MediaGenClient` | AI 创作（生图/生视频/音乐）客户端 | 未开源，需自备 |
+| 14 | `MediaPlayerActivity` | 相册媒体播放页 | 未开源，需自备 |
+| 15 | `PreviewPlayerActivity` | RTSP 实景预览播放页（含活动实例控制） | 未开源，需自备 |
+| 16 | `MediaButtonReceiver` | 眼镜/媒体按键广播接收 | 未开源，需自备 |
+| 17 | `MediaContentProvider` | 相册文件安全路径与 content URI 提供 | 未开源，需自备 |
+| 18 | `ZhijieConnect` | 前端 JS 全局：连接页 show 入口（MainActivity 注入守卫） | 前端全局未随库完整提供，需自备/守卫降级 |
+| 19 | `ZhijiePair` | 前端 JS 全局：配对页 show 入口 | 同上 |
+| 20 | `ZhijieScan` | 前端 JS 全局：扫描页 show 入口 | 同上 |
+| 21 | `ZhijiePagesUI` | 前端 JS 全局：功能页路由 go 入口 | 同上 |
+
 
 ## 自备清单（构建前）
 
