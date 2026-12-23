@@ -84,7 +84,8 @@ CREATE TABLE IF NOT EXISTS device_bindings (
  user_id BIGINT UNSIGNED NOT NULL, glasses_id BIGINT UNSIGNED NOT NULL,
  phone_device_id BIGINT UNSIGNED NULL, is_primary TINYINT(1) NOT NULL DEFAULT 1,
  bound_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, unbound_at DATETIME NULL,
- UNIQUE KEY uk_binding_active(glasses_id,unbound_at), INDEX idx_binding_user(user_id,bound_at),
+ active_glasses_id BIGINT UNSIGNED GENERATED ALWAYS AS (IF(unbound_at IS NULL,glasses_id,NULL)) STORED,
+ UNIQUE KEY uk_binding_active(active_glasses_id), INDEX idx_binding_user(user_id,bound_at),
  CONSTRAINT fk_bind_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
  CONSTRAINT fk_bind_glasses FOREIGN KEY(glasses_id) REFERENCES glasses_devices(id) ON DELETE CASCADE,
  CONSTRAINT fk_bind_phone FOREIGN KEY(phone_device_id) REFERENCES phone_devices(id) ON DELETE SET NULL

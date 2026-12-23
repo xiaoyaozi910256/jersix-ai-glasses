@@ -1,5 +1,5 @@
 # JERSIX AI 智能眼镜数据库设计
-站点 lt.xinyuanhaowu.cn，MySQL utf8mb4，共30表。
+站点 lt.xinyuanhaowu.cn，MySQL utf8mb4，共31表。
 
 ## 域划分
 - 用户：users/user_profiles/user_sessions/verification_codes
