@@ -1,6 +1,6 @@
 # JERSIX AI 智能眼镜
 
-开源 AI 智能眼镜配套项目：Android App 前端源码（原生层仅 MainActivity 桥接壳，21 个同包类未开源，见 app/android/DEPENDENCIES.md）+ 设备管理后台 + PHP/MySQL 后端 API + 数据库设计 + 产品文档。
+开源 AI 智能眼镜配套项目：Android App 前端源码（原生层仅 MainActivity 桥接壳，17 个同包 Java 类未开源，见 app/android/DEPENDENCIES.md）+ 设备管理后台 + PHP/MySQL 后端 API + 数据库设计 + 产品文档。
 
 ![JERSIX AI 智能眼镜产品图](screenshots/product.png)
 
@@ -23,8 +23,8 @@
 ├── app/assets/        # Android 配套 App 前端源码（WebView 前端）
 │   ├── index.html / app.js / pages.js / style.css
 │   ├── task-machine.js / i18n.js / capture-controls.js / pages-data.js
-│   ├── splash.js / connect.js / pair.js / scan.js / logo-icon.svg
-├── app/android/       # 原生桥接壳 MainActivity.java + AndroidManifest.xml + build.gradle/DEPENDENCIES.md（21 个同包类与第三方 libs/jniLibs/res/keystore 均不含，补依赖也不能直接编译/构建发布 APK）
+│   ├── splash.js / connect.js / pair.js / scan.js / logo-icon.svg / logo-mark.svg / favicon.ico
+├── app/android/       # 原生桥接壳 MainActivity.java + AndroidManifest.xml + build.gradle/settings.gradle/DEPENDENCIES.md（17 个同包 Java 类与第三方 libs/jniLibs/res/keystore 均不含，补依赖也不能直接编译/构建发布 APK）
 ├── admin/
 │   └── index.html     # 设备管理后台（单页）
 ├── api/
@@ -73,7 +73,7 @@ GET /api/index.php?action=health
 
 ### 4. App 前端
 
-`app/assets/` 为 App 的 WebView 前端源码；`app/android/` 仅为桥接壳，蓝牙/热点等 21 个同包类未开源（协议部分未开源），不能补齐第三方依赖后直接编译。模型 API Key 由使用者在 App 内「我的 → AI 模型」自行填入，源码与安装包均不内置任何密钥。说明见 [`docs/app-readme.md`](docs/app-readme.md)。
+`app/assets/` 为 App 的 WebView 前端源码；`app/android/` 仅为桥接壳，蓝牙/热点等 17 个同包 Java 类未开源（协议部分未开源），不能补齐第三方依赖后直接编译。模型 API Key 由使用者在 App 内「我的 → AI 模型」自行填入，源码与安装包均不内置任何密钥。说明见 [`docs/app-readme.md`](docs/app-readme.md)。
 
 ## 截图
 

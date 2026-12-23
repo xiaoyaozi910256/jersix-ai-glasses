@@ -4,6 +4,6 @@
   "version": "2.27.1",
   "scripts": {
     "check": "for f in app/assets/*.js; do node --check \"$f\" || exit 1; done && echo JS_OK",
-    "test": "npm run check && grep -RInE \"EA:26:07|sk-[A-Za-z0-9]{20,}\" app admin api docs README.md && exit 1 || echo NO_SECRETS_OK"
+    "test": "npm run check && node scripts/check.js && (grep -RInE \"EA:26:07|sk-[A-Za-z0-9]{20,}|xinyuanhaowu\" app admin api docs README.md && exit 1 || echo NO_SECRETS_OK)"
   }
 }
