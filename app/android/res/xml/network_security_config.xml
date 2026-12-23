@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 默认禁止明文；仅眼镜热点相册/预览的局域网地址例外（如部署者不用可删该 domain）。 -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.31.1</domain>
+    </domain-config>
+</network-security-config>
