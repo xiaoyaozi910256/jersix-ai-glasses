@@ -79,5 +79,33 @@ if (!/loginRate/.test(api)||/login_fails/.test(api)) err('admin login rate limit
 if (!/app_require_hmac/.test(api)) err('HMAC default-required missing');
 if (!/invalid_phone|invalid_email/.test(api)) err('app_report contact validation missing');
 
+// 5) HMAC 上报契约：客户端签名头/占位守卫 与 服务端验签 必须同时存在且算法一致
+const appJs = read('app/assets/app.js');
+for (const needle of ["'X-Timestamp'", "'X-Signature'", 'YOUR_HMAC_SECRET_HERE',
+                      "jersixHmacSha256Hex(JERSIX_HMAC_SECRET, ts + '.' + body)"])
+  if (!appJs.includes(needle)) err(`HMAC contract: app.js missing ${needle}`);
+for (const needle of ['HTTP_X_TIMESTAMP', 'HTTP_X_SIGNATURE',
+                      "hash_hmac('sha256',$ts.'.'.$raw", 'hmac_not_configured', 'bad_signature'])
+  if (!api.includes(needle)) err(`HMAC contract: api/index.php missing ${needle}`);
+if (!fs.existsSync(path.join(root,'docs/hmac-signing.md'))) err('docs/hmac-signing.md missing');
+// 抽取客户端纯 JS 实现，与 Node crypto 对照（复刻 PHP hash_hmac 语义）
+try {
+  const block = appJs.split('/*HMAC-BEGIN*/')[1].split('/*HMAC-END*/')[0];
+  const clientHmac = new Function(block + '; return jersixHmacSha256Hex;')();
+  const crypto = require('crypto');
+  const vectors = [
+    ['test-secret', '1700000000.{"device_uuid":"demo","nickname":"眼镜"}',
+     '7293209511e483ff30e9d9ecca3e495598ed48085ea76d0538326531ac7dee67'],
+    ['k'.repeat(100), '1.', null],
+    ['s', '999.{"a":1}', null],
+    ['secret', '1700000000.', null],
+  ];
+  for (const [secret, msg, expected] of vectors) {
+    const got = clientHmac(secret, msg);
+    const want = expected || crypto.createHmac('sha256', secret).update(msg, 'utf8').digest('hex');
+    if (got !== want) err(`HMAC vector mismatch msg=${msg.slice(0,40)} got=${got} want=${want}`);
+  }
+} catch (e) { err(`HMAC contract self-test failed: ${e.message}`); }
+
 if (fail){ console.error(`CHECK_FAILED ${fail}`); process.exit(1); }
-console.log('RESOURCES_OK BRIDGE_OK VERSION_OK SECURITY_OK');
+console.log('RESOURCES_OK BRIDGE_OK VERSION_OK SECURITY_OK HMAC_CONTRACT_OK');
