@@ -2537,7 +2537,7 @@
   }
   function saveVoiceOptions(){
     voiceLabels();
-    Native.voiceOptions($('voiceTone').value,Number($('voiceRate').value),Number($('voicePitch').value),$('bargeVoice').checked);
+    if (Native && Native.voiceOptions) Native.voiceOptions($('voiceTone').value,Number($('voiceRate').value),Number($('voicePitch').value),$('bargeVoice').checked);
   }
   function showVoiceSettings(ev){
     $('bargeVoice').checked=ev.barge;
@@ -2586,7 +2586,7 @@
     const d=accountInfo=ev.data;
     window.jxModelFor=scene=>{const m=d.models.find(x=>x.scene===scene);return m&&Number(m.enabled)?m.model:'已暂停'};
     $('serviceList').innerHTML=d.models.map(m=>'<div class="kv-row"><span class="k">'+esc(serviceNames[m.scene])+'</span><span class="v">'+esc(m.model)+' · '+(!Number(m.enabled)?'已暂停':Number(m.cost)?Number(m.cost)+(m.scene==='ast'?' 积分/场':' 积分/次'):'免费')+'</span></div>').join('');
-    if(d.checkout&&placing&&/^https:\/\//i.test(d.checkout))Native.openWebSource(d.checkout);
+    if(d.checkout&&placing&&/^https:\/\//i.test(d.checkout)&&Native&&Native.openWebSource)Native.openWebSource(d.checkout);
     else if(placing)toast('订单已创建，请核对后付款');
     placing=false;
     $('accountStatus').textContent='账户 #'+d.wallet+' · '+(Number(d.active)?'已开通':'待开通或已暂停');
@@ -2643,17 +2643,17 @@
   };
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchAccount()});
   setInterval(()=>{if(!document.hidden)fetchAccount()},30000);
-  $('voiceSetup').onclick=()=>{openSheet('voice');Native.voiceAction('status');};
-  $('voiceRecord').onclick=()=>{if(state.state!=='ready')return toast('请先连接眼镜');Native.voiceAction('record');};
-  $('voiceCheck').onclick=()=>Native.voiceAction('check');
-  $('voiceKeyRecord').onclick=()=>{if(state.state!=='ready')return toast('请先连接眼镜');Native.voiceAction('keyRecord');};
-  $('voiceCancel').onclick=()=>Native.voiceAction('cancel');
+  $('voiceSetup').onclick=()=>{openSheet('voice');if(Native&&Native.voiceAction)Native.voiceAction('status');};
+  $('voiceRecord').onclick=()=>{if(state.state!=='ready')return toast('请先连接眼镜');if(Native&&Native.voiceAction)Native.voiceAction('record');};
+  $('voiceCheck').onclick=()=>{if(Native&&Native.voiceAction)Native.voiceAction('check');};
+  $('voiceKeyRecord').onclick=()=>{if(state.state!=='ready')return toast('请先连接眼镜');if(Native&&Native.voiceAction)Native.voiceAction('keyRecord');};
+  $('voiceCancel').onclick=()=>{if(Native&&Native.voiceAction)Native.voiceAction('cancel');};
   $('voiceDelete').onclick=function(){
-    if(Date.now()<deleteConfirm){deleteConfirm=0;this.textContent='删除声纹';Native.voiceAction('delete');return;}
+    if(Date.now()<deleteConfirm){deleteConfirm=0;this.textContent='删除声纹';if(Native&&Native.voiceAction)Native.voiceAction('delete');return;}
     deleteConfirm=Date.now()+4000;this.textContent='确认删除';
     setTimeout(()=>{if(Date.now()>=deleteConfirm)this.textContent='删除声纹';},4100);
   };
-  $('ownerVoice').onchange=()=>Native.voiceAction('toggle');
+  $('ownerVoice').onchange=()=>{if(Native&&Native.voiceAction)Native.voiceAction('toggle');};
   ['voiceTone','voiceRate','voicePitch','bargeVoice'].forEach(id=>$(id).onchange=saveVoiceOptions);
   $('voiceRate').oninput=$('voicePitch').oninput=voiceLabels;
   $('voiceTest').onclick=()=>Native.speak('你好，这是我的播报声音。你可以调整语速和音调。');
@@ -3908,7 +3908,8 @@
   $('checkHands').onclick = function () {
     if (call.on || speechListening || probing || visionSession || activeAI) return toast('请等当前任务结束');
     probing = true; toast('检测眼镜麦克风 1 秒，不保存或上传音频');
-    Native.listenHands(++handsTurn, true);
+    if (!Native || !Native.listenHands) { probing = false; return toast('当前安装包不支持眼镜麦克风检测'); }
+    if (Native && Native.listenHands) Native.listenHands(++handsTurn, true);
   };
   function callListen() {
     if (!call.on || !Native) return;
@@ -3917,8 +3918,8 @@
       addDiag('log','连续对话 · 自动接听 · 已完成 ' + call.turns + ' 轮');
       call.state = 'connecting'; call.reconnectAt = Date.now();
       setCallUI('waiting', '正在接通眼镜麦克风…', '显示“我在听”后直接说话');
-      if (settings.handsCloud === true && Native.listenHandsCloud) Native.listenHandsCloud(++handsTurn);
-      else Native.listenHands(++handsTurn, false);
+      if (settings.handsCloud === true && Native && Native.listenHandsCloud) Native.listenHandsCloud(++handsTurn);
+      else if (Native && Native.listenHands) Native.listenHands(++handsTurn, false);
       return;
     }
     call.state = 'listening';
@@ -4007,7 +4008,7 @@
     const gen = call.gen; setTimeout(function () { if (call.on && gen === call.gen && call.state === 'error') callListen(); }, 1300);
   }
   function speakCall(text) {
-    if (call.mode==='voice' && Native.speakLive) Native.speakLive(text,++handsTurn,settings.handsCloud===true);
+    if (call.mode==='voice' && Native && Native.speakLive) Native.speakLive(text,++handsTurn,settings.handsCloud===true);
     else Native.speak(text);
   }
   function abandonCallAnswer(){
@@ -4018,7 +4019,7 @@
         if(call.early)call.history.push({role:'assistant',content:m.content});
         renderMessages();persistChat();
       }
-      if(Native.cancelAnswer) Native.cancelAnswer(call.requestId);
+      if(Native && Native.cancelAnswer) Native.cancelAnswer(call.requestId);
       activeAI=null;
     }
     call.requestId=null;call.early=null;clearTimeout(call.progressTimer);
