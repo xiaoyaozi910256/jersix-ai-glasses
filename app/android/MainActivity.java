@@ -205,15 +205,23 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        // WebView 收紧：仅加载 APK 内置 file:///android_asset 页面。
+        // AllowFileAccess 保留给 android_asset；禁止 file URL 跨源/通用访问与 content 访问，
+        // 远程页面无法借此读本地文件。桥接对象仅注入此本地页面（见下方导航拦截）。
         s.setAllowFileAccess(true);
-        s.setAllowContentAccess(true);
+        s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
-        s.setAllowFileAccessFromFileURLs(true);
-        s.setAllowUniversalAccessFromFileURLs(true);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
         if (Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                // 来源校验：只允许内置 asset 页面，外部链接不进入带桥接的 WebView。
+                return url == null || !url.startsWith("file:///android_asset/");
+            }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (fileCallback != null) { fileCallback.onReceiveValue(null); }
