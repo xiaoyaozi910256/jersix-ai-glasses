@@ -29,38 +29,27 @@ const users=[]; /* demo placeholder: no sample users */
 const devices=[];
 function kpis(a){return '<div class="grid">'+a.map(x=>`<div class="card"><div class="muted">${x[0]}</div><div class="kpi">${x[1]}</div><div class="${x[2][0]=='-'?'down':'up'}">${x[2]}</div></div>`).join('')+'</div>'}
 function tbl(h,rows){return `<div class="panel"><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')}</table></div>`}
-function tag(s){return `<span class="tag ${s=='在线'||s=='已发布'||s=='已支付'?'g':s=='离线'||s=='失败'?'r':s=='充电中'||s=='审核中'?'y':''}">${s}</span>`}
-function chart(id,type){setTimeout(()=>{let c=document.getElementById(id);if(!c)return;let x=c.getContext('2d');c.width=c.offsetWidth*2;c.height=440;let d=[42,58,51,73,66,89,104,96,121,138,126,152];
-x.strokeStyle='#1e2c47';for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,i*110);x.lineTo(c.width,i*110);x.stroke()}
-if(type=='bar'){d.forEach((v,i)=>{x.fillStyle=i%2?'#38bdf8':'#2563eb';x.fillRect(i*c.width/12+12,440-v*2.4,c.width/12-24,v*2.4)})}
-else{x.strokeStyle='#38bdf8';x.lineWidth=5;x.beginPath();d.forEach((v,i)=>{let px=i*(c.width-40)/11+20,py=420-v*2.4;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
-x.fillStyle='#5eead4';d.forEach((v,i)=>{x.beginPath();x.arc(i*(c.width-40)/11+20,420-v*2.4,7,0,7);x.fill()})}},50)}
-
-let OV=null,USERS=[],DEVICES=[],LOGGED=false;
-async function api(a,opt){let r=await fetch('/api/index.php?action='+a,opt);let j=await r.json();if(r.status==401){showLogin();throw new Error('unauthorized')}return j}
-function showLogin(){let d=document.getElementById('login');if(!d){d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;background:rgba(3,6,12,.92);display:flex;align-items:center;justify-content:center;z-index:99';d.innerHTML='<div class="card" style="width:320px"><h3>管理员登录</h3><input id="pw" type="password" placeholder="后台密码" style="width:100%;margin:12px 0"><button class="btn" style="width:100%" onclick="doLogin()">登录</button><div class="muted" id="lerr" style="margin-top:10px"></div></div>';document.body.appendChild(d)}d.style.display='flex'}
-async function doLogin(){let r=await fetch('/api/index.php?action=admin_login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});let j=await r.json();if(j.ok){document.getElementById('login').style.display='none';loadData()}else document.getElementById('lerr').textContent='密码错误'}
-async function loadData(){try{let q=encodeURIComponent(document.getElementById('q').value||'');
-OV=(await api('overview')).data;USERS=(await api('users&q='+q)).data;DEVICES=(await api('devices&q='+q)).data;LOGGED=true;render();toast('已加载真实数据')}catch(e){}}
+function tag(s){return `<span class="tag ${s=='在线'||s=='已发布'||s=='已支付'?'g':s=='离线'||s=='失败'?'r':s=='充电中'?'y':''}">${s}</span>`}
+function chart(id,type){setTimeout(()=>{let c=document.getElementById(id);if(!c)return;let x=c.getContext('2d');c.width=c.offsetWidth*2;c.height=440;x.strokeStyle='#1e2c47';for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,i*110);x.lineTo(c.width,i*110);x.stroke()}x.fillStyle='#8fa3bf';x.font='28px sans-serif';x.textAlign='center';x.fillText('演示占位 · 无真实数据',c.width/2,220)},50)}
 function esc(x){return String(x??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function render(){document.getElementById('dataBadge').textContent=cur<3?'真实数据 · API已连接':'演示数据 · 未接API（样例）';[...nav.children].forEach((b,i)=>b.className=i==cur?'on':'');document.getElementById('title').textContent=pages[cur][0];let v=document.getElementById('view'),q=document.getElementById('q').value;
 if(cur==0){let o=OV||{};v.innerHTML=kpis([['注册用户',o.users??'—','今日新增 '+(o.users_today??0)],['绑定眼镜',o.bindings??'—','眼镜总数 '+(o.glasses??0)],['在线眼镜(15分钟)',o.glasses_online??'—','低电量 '+(o.low_battery??0)],['手机设备',o.phones??'—','在线 '+(o.phones_online??0)],['AI调用次数',o.ai_calls??'—','真实数据库'],['订单',o.orders??'—','真实数据库']])+
 tbl(['用户','手机设备','绑定眼镜','最后活跃'],USERS.slice(0,20).map(u=>[esc(u.nickname||u.phone||('U'+u.id)),esc((u.phone_device||'')+' '+(u.platform||'')),esc(u.glasses_name||u.glasses_serial),esc(u.phone_last_seen||u.last_login_at)]))+(USERS.length?'':'<div class="panel">暂无真实用户数据，App上报后自动出现（POST /api/index.php?action=app_report）</div>')}
 else if(cur==1)v.innerHTML=kpis([['总用户',(OV||{}).users??'—','真实'],['今日新增',(OV||{}).users_today??'—','真实'],['手机设备',(OV||{}).phones??'—','真实'],['在线手机',(OV||{}).phones_online??'—','15分钟']])+tbl(['ID','姓名','手机','手机设备','平台/App','绑定眼镜','最后活跃'],USERS.map(u=>['U'+u.id,esc(u.nickname),esc(u.phone||u.email),esc(u.phone_device),esc((u.platform||'')+' '+(u.app_version||'')),esc(u.glasses_name||u.glasses_serial),esc(u.phone_last_seen||u.last_login_at)]));
 else if(cur==2)v.innerHTML=kpis([['眼镜总数',(OV||{}).glasses??'—','真实'],['在线',(OV||{}).glasses_online??'—','15分钟'],['已绑定',(OV||{}).bindings??'—','一人一镜'],['低电量',(OV||{}).low_battery??'—','<20%']])+tbl(['序列号','蓝牙名','型号','固件','绑定用户','状态','电量','最后在线'],DEVICES.map(d=>[esc(d.serial_number),esc(d.ble_name),esc(d.model),esc(d.firmware_version),esc(d.owner_name||d.owner_phone),tag(d.online?'在线':'离线'),d.battery_percent==null?'—':d.battery_percent+'%',esc(d.last_seen_at)]))+(DEVICES.length?'':'<div class="panel">暂无真实设备数据，App上报后自动出现</div>');
-else if(cur==3)v.innerHTML=tbl(['版本','型号','大小','强制升级','覆盖设备','状态','发布时间'],[['—','—','—','—','—',tag('审核中'),'—']])+'<button class="btn" onclick="toast(\'固件上传入口已准备\')">上传新固件</button>';
+else if(cur==3)v.innerHTML=tbl(['版本','型号','大小','强制升级','覆盖设备','状态','发布时间'],[['—','—','—','—','—','—','—']])+'<button class="btn" onclick="toast(\'固件上传入口已准备\')">上传新固件</button>';
 
-else if(cur==4)v.innerHTML=tbl(['平台','版本','适配','下载量','状态'],[['Android','—','—','—',tag('审核中')],['iOS PWA','—','—','—',tag('审核中')],['iOS原生','—','—','—',tag('审核中')]]);
+else if(cur==4)v.innerHTML=tbl(['平台','版本','适配','下载量','状态'],[['Android','—','—','—','—'],['iOS PWA','—','—','—','—'],['iOS原生','—','—','—','—']]);
 
-else if(cur==5){v.innerHTML=kpis([['AI调用','—','演示占位'],['视觉识别','—','演示占位'],['语音对话','—','演示占位'],['平均响应','—','演示占位']])+tbl(['模型','用途','调用占比','成功率','状态'],[['—','—','—','—',tag('审核中')]])+'<div class="panel"><h3>AI调用趋势（演示占位）</h3><canvas id="c2"></canvas></div>';setTimeout(()=>chart('c2','bar'),0)}
+else if(cur==5){v.innerHTML=kpis([['AI调用','—','演示占位'],['视觉识别','—','演示占位'],['语音对话','—','演示占位'],['平均响应','—','演示占位']])+tbl(['模型','用途','调用占比','成功率','状态'],[['—','—','—','—','—']])+'<div class="panel"><h3>AI调用趋势（演示占位）</h3><canvas id="c2"></canvas></div>';setTimeout(()=>chart('c2','bar'),0)}
 
-else if(cur==6)v.innerHTML=tbl(['类型','标题','接收用户','已读率','状态'],[['—','—','—','—',tag('审核中')]])+'<button class="btn" onclick="toast(\'消息编辑器已准备\')">新建消息</button>';
+else if(cur==6)v.innerHTML=tbl(['类型','标题','接收用户','已读率','状态'],[['—','—','—','—','—']])+'<button class="btn" onclick="toast(\'消息编辑器已准备\')">新建消息</button>';
 
 else if(cur==7)v.innerHTML=kpis([['商城访客','—','演示占位'],['转化率','—','演示占位'],['客单价','—','演示占位'],['复购率','—','演示占位']])+tbl(['渠道','访客','订单','收入'],[['—','—','—','—']]);
 
-else if(cur==8)v.innerHTML=tbl(['商品','价格','库存','销量','状态'],[['—','—','—','—',tag('审核中')]])+'<button class="btn" onclick="toast(\'商品编辑器已准备\')">新增商品</button>';
+else if(cur==8)v.innerHTML=tbl(['商品','价格','库存','销量','状态'],[['—','—','—','—','—']])+'<button class="btn" onclick="toast(\'商品编辑器已准备\')">新增商品</button>';
 
-else if(cur==9)v.innerHTML=tbl(['订单号','用户','商品','金额','支付方式','状态'],[['—','—','—','—','—',tag('审核中')]]);
+else if(cur==9)v.innerHTML=tbl(['订单号','用户','商品','金额','支付方式','状态'],[['—','—','—','—','—','—']]);
 
 else if(cur==10){v.innerHTML=kpis([['DAU','—','演示占位'],['平均会话','—','演示占位'],['浏览页面','—','演示占位'],['留存7日','—','演示占位']])+'<div class="cols"><div class="panel"><h3>访问量趋势（演示占位）</h3><canvas id="c3"></canvas></div><div class="panel"><h3>AI分析洞察（演示占位）</h3><div class="path">接入真实分析 API 后在此显示；当前无真实洞察数据。</div></div></div>';setTimeout(()=>chart('c3','bar'),0)}
 
