@@ -17,7 +17,11 @@ function db($cfg){ static $pdo=null; if($pdo) return $pdo;
     [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
   return $pdo; }
 function needAdmin(){ if(empty($_SESSION['admin'])) out(['ok'=>false,'error'=>'unauthorized'],401); }
-function needApp($cfg){ $k=$_SERVER['HTTP_X_APP_KEY']??''; if(!$k || !hash_equals($cfg['app_key_hash'], hash('sha256',$k))) out(['ok'=>false,'error'=>'bad_app_key'],401); }
+function verifySecret($stored,$plain){ if(!$stored) return false; if(str_starts_with($stored,'$2y$')||str_starts_with($stored,'$argon2')) return password_verify($plain,$stored); return hash_equals($stored,hash('sha256',$plain)); } // legacy sha256 accepted for migration; new configs should use password_hash()
+function needApp($cfg){ $k=$_SERVER['HTTP_X_APP_KEY']??''; if(!$k || !verifySecret($cfg['app_key_hash'],$k)) out(['ok'=>false,'error'=>'bad_app_key'],401);
+  // Optional HMAC signing: if app_hmac_secret configured, require X-Timestamp + X-Signature=HMAC_SHA256(secret, timestamp.'.'.raw_body), 5min window.
+  if(!empty($cfg['app_hmac_secret'])){ $ts=(int)($_SERVER['HTTP_X_TIMESTAMP']??0); $sig=$_SERVER['HTTP_X_SIGNATURE']??''; $raw=file_get_contents('php://input')?:'';
+    if(abs(time()-$ts)>300 || !hash_equals(hash_hmac('sha256',$ts.'.'.$raw,$cfg['app_hmac_secret']),$sig)) out(['ok'=>false,'error'=>'bad_signature'],401); } }
 function uuid4(){ $d=random_bytes(16); $d[6]=chr(ord($d[6])&0x0f|0x40); $d[8]=chr(ord($d[8])&0x3f|0x80);
   return vsprintf('%s%s-%s-%s-%s-%s%s%s',str_split(bin2hex($d),4)); }
 $action=$_GET['action']??'health';
@@ -25,8 +29,10 @@ try{
  if($action==='health'){ $n=db($cfg)->query("SELECT COUNT(*) c FROM information_schema.tables WHERE table_schema=DATABASE()")->fetch();
    out(['ok'=>true,'service'=>'jersix-api','version'=>1,'tables'=>(int)$n['c'],'time'=>date('c')]); }
  if($action==='admin_login'){ $b=body();
-   if(!hash_equals($cfg['admin_password_hash'],hash('sha256',(string)($b['password']??'')))) out(['ok'=>false,'error'=>'bad_password'],401);
-   session_regenerate_id(true); $_SESSION['admin']=1; out(['ok'=>true]); }
+   $now=time(); $_SESSION['login_fails']=array_values(array_filter($_SESSION['login_fails']??[],fn($x)=>$x>$now-900));
+   if(count($_SESSION['login_fails'])>=5) out(['ok'=>false,'error'=>'too_many_attempts_try_later'],429);
+   if(!verifySecret($cfg['admin_password_hash'],(string)($b['password']??''))){ $_SESSION['login_fails'][]=$now; out(['ok'=>false,'error'=>'bad_password'],401); }
+   $_SESSION['login_fails']=[]; session_regenerate_id(true); $_SESSION['admin']=1; out(['ok'=>true]); }
  if($action==='admin_logout'){ $_SESSION=[]; session_destroy(); out(['ok'=>true]); }
  if($action==='overview'){ needAdmin(); $p=db($cfg);
    $q=function($s)use($p){return (int)$p->query($s)->fetch()['c'];};
@@ -69,6 +75,9 @@ try{
    out(['ok'=>true,'data'=>$rows]); }
  if($action==='app_report' || $action==='app_heartbeat'){ needApp($cfg); $b=body(); $p=db($cfg);
    $phone=trim((string)($b['phone']??'')); $email=trim((string)($b['email']??''));
+   if($phone!=='' && !preg_match('/^\+?[0-9]{7,15}$/',$phone)) out(['ok'=>false,'error'=>'invalid_phone'],422);
+   if($email!=='' && !filter_var($email,FILTER_VALIDATE_EMAIL)) out(['ok'=>false,'error'=>'invalid_email'],422);
+   foreach(['device_uuid','glasses_serial','serial_number','mac_address','nickname','model','ble_name'] as $f) if(isset($b[$f]) && strlen((string)$b[$f])>128) out(['ok'=>false,'error'=>'field_too_long'],422);
    $deviceUuid=trim((string)($b['device_uuid']??'')); $serial=trim((string)($b['glasses_serial']??($b['serial_number']??'')));
    // MAC fallback: glasses often have no serial; normalize MAC (uppercase, colon) and use as serial identity.
    $macRaw=strtoupper(trim((string)($b['mac_address']??'')));
@@ -82,8 +91,7 @@ try{
    if($phone!==''){ $s=$p->prepare("SELECT * FROM users WHERE phone=?"); $s->execute([$phone]); $user=$s->fetch()?:null; }
    if(!$user && $email!==''){ $s=$p->prepare("SELECT * FROM users WHERE email=?"); $s->execute([$email]); $user=$s->fetch()?:null; }
    if(!$user && $deviceUuid!==''){ $s=$p->prepare("SELECT u.* FROM users u JOIN phone_devices pd ON pd.user_id=u.id WHERE pd.device_uuid=? ORDER BY pd.last_seen_at DESC LIMIT 1"); $s->execute([$deviceUuid]); $user=$s->fetch()?:null; }
-   // guest fallback: App device_uuid may not persist; reuse guest with same fingerprint
-   if(!$user && $phone==='' && $email==='' && $deviceUuid!==''){ $s=$p->prepare("SELECT u.* FROM users u JOIN phone_devices pd ON pd.user_id=u.id WHERE u.phone IS NULL AND u.email IS NULL AND u.last_login_ip=? AND pd.model=? AND pd.screen_width=? AND pd.screen_height=? AND pd.os_version=? ORDER BY pd.last_seen_at DESC LIMIT 1"); $s->execute([$_SERVER['REMOTE_ADDR']??'', $b['model']??null, isset($b['screen_width'])?(int)$b['screen_width']:null, isset($b['screen_height'])?(int)$b['screen_height']:null, $b['os_version']??null]); $user=$s->fetch()?:null; if($user){ $p->prepare("UPDATE phone_devices SET device_uuid=? WHERE user_id=? ORDER BY last_seen_at DESC LIMIT 1")->execute([$deviceUuid,(int)$user['id']]); } }
+   // Guest identity is device_uuid only. Never merge by IP/model/screen (shared NAT would cross accounts).
    if(!$user){ $s=$p->prepare("INSERT INTO users(uuid,phone,email,nickname,locale,last_login_at,last_login_ip) VALUES(?,?,?,?,?,NOW(),?)");
      $s->execute([uuid4(),$phone?:null,$email?:null,trim((string)($b['nickname']??''))?:null,(string)($b['locale']??'zh-CN'),$_SERVER['REMOTE_ADDR']??null]);
      $uid=(int)$p->lastInsertId(); }
@@ -110,7 +118,7 @@ try{
          isset($b['storage_total_mb'])?(int)$b['storage_total_mb']:null,isset($b['storage_used_mb'])?(int)$b['storage_used_mb']:null]);
      $s=$p->prepare("SELECT id FROM glasses_devices WHERE serial_number=?"); $s->execute([$serial]); $glassesId=(int)$s->fetch()['id'];
      // one active binding per glasses: close others, upsert current
-     $p->prepare("UPDATE device_bindings SET unbound_at=NOW() WHERE glasses_id=? AND unbound_at IS NULL AND user_id<>?")->execute([$glassesId,$uid]);
+     $p->prepare("UPDATE device_bindings SET unbound_at=DATE_ADD(NOW(),INTERVAL id MICROSECOND) WHERE glasses_id=? AND unbound_at IS NULL AND user_id<>?")->execute([$glassesId,$uid]);
      $s=$p->prepare("SELECT id FROM device_bindings WHERE glasses_id=? AND user_id=? AND unbound_at IS NULL"); $s->execute([$glassesId,$uid]);
      if($row=$s->fetch()) $p->prepare("UPDATE device_bindings SET phone_device_id=? WHERE id=?")->execute([$phoneId,$row['id']]);
      else $p->prepare("INSERT INTO device_bindings(user_id,glasses_id,phone_device_id) VALUES(?,?,?)")->execute([$uid,$glassesId,$phoneId]); }

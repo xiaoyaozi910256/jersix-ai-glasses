@@ -7,8 +7,9 @@ return [
     'db_name' => 'your_database',
     'db_user' => 'your_db_user',
     'db_pass' => 'your_db_password',
-    // 管理员密码的 SHA-256 哈希：php -r "echo hash('sha256','你的密码');"
-    'admin_password_hash' => 'replace_with_sha256_of_admin_password',
-    // App 访问密钥的 SHA-256 哈希（App 请求头 X-App-Key 与之比对）
-    'app_key_hash' => 'replace_with_sha256_of_app_key',
+    // 管理员密码哈希（推荐 password_hash）：php -r "echo password_hash('你的密码',PASSWORD_DEFAULT);" 旧 sha256 仍兼容
+    'admin_password_hash' => 'replace_with_password_hash_of_admin_password',
+    // App 访问密钥哈希（password_hash 推荐，旧 sha256 兼容）；可选 app_hmac_secret 启用 HMAC 签名
+    'app_key_hash' => 'replace_with_password_hash_of_app_key',
+    // 'app_hmac_secret' => 'optional_hmac_secret_for_signed_app_reports',
 ];
