@@ -1,10 +1,13 @@
 // JERSIX Android 原生壳依赖模板（非完整可构建工程）
+// 结构：本目录作为单模块工程根时，settings.gradle 提供 pluginManagement/
+// dependencyResolutionManagement 仓库；移入多模块工程时把本文件改名为
+// app/build.gradle、settings.gradle 放工程根并 include ':app'。
 // 说明：本仓库不含第三方 libs/、jniLibs/、res/、assets 模型与 keystore，
 // 也未包含 MainActivity 引用的全部同包类（如 AmapClient、AgoraCall、
 // AmapConfig、PreviewPlayerActivity 等）。补齐这些自备文件并按实际
 // libs 版本核对下方坐标后，才能尝试构建；切勿把真实密钥/keystore 提交到仓库。
 plugins {
-    id 'com.android.application' version '8.5.2' apply false
+    id 'com.android.application' version '8.5.2'
 }
 
 android {

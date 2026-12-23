@@ -3,7 +3,7 @@
 > 本仓库的 `app/android/` 只有 `MainActivity.java` 与 `AndroidManifest.xml`
 > 两个原生壳文件，**不是完整可构建工程**：第三方 `libs/`、`jniLibs/`、`res/`、
 > assets 语音模型、签名 `keystore` 均不含，`MainActivity.java` 引用的同包类
-> 共 21 个同包/前端全局引用未随库提供（逐条见下表）。
+> 共 17 个同包 Java 类未随库提供（逐条见下表）；另有 4 个前端 JS 全局（`ZhijieConnect`/`ZhijiePair`/`ZhijieScan`/`ZhijiePagesUI`）库内已有定义，见表后说明，不计入缺失。
 > 下表是补依赖的线索，坐标/版本为示例，**必须与自备 libs 的实际版本核对**
 > 后再构建；所有 Key、Token、keystore 由部署者自备，禁止提交到仓库。
 
@@ -17,9 +17,9 @@
 | Vosk | 离线中文语音（`org.vosk.*`） | `com.alphacephei:vosk-android` | 示例 0.3.47；模型 `vosk-model-small-cn-0.22` 需自备放入 assets |
 | AndroidX / 系统库 | WebView、蓝牙、媒体、传感器等 | Android SDK 34 | `compileSdk 34 / minSdk 26 / targetSdk 34` 为模板值，按实际工程调整 |
 
-## 缺失同包类清单（21 个，未开源 / 需自备）
+## 缺失同包 Java 类清单（17 个，未开源 / 需自备）
 
-> 本地工作区未找到可脱敏补入的这 21 个类源码，故诚实标注未开源，不以空壳冒充实现。
+> 本地工作区未找到可脱敏补入的这 17 个类源码，故诚实标注未开源，不以空壳冒充实现。
 > 补齐第三方依赖（VLC/Agora/高德等）**仍不能直接编译**：必须自备下表实现（或自行重写等价类），
 > 其中 `GlassLink` 与 `WifiBridge` 含眼镜 BLE/热点协议部分，**协议部分未开源**。
 
@@ -42,10 +42,8 @@
 | 15 | `PreviewPlayerActivity` | RTSP 实景预览播放页（含活动实例控制） | 未开源，需自备 |
 | 16 | `MediaButtonReceiver` | 眼镜/媒体按键广播接收 | 未开源，需自备 |
 | 17 | `MediaContentProvider` | 相册文件安全路径与 content URI 提供 | 未开源，需自备 |
-| 18 | `ZhijieConnect` | 前端 JS 全局：连接页 show 入口（MainActivity 注入守卫） | 前端全局未随库完整提供，需自备/守卫降级 |
-| 19 | `ZhijiePair` | 前端 JS 全局：配对页 show 入口 | 同上 |
-| 20 | `ZhijieScan` | 前端 JS 全局：扫描页 show 入口 | 同上 |
-| 21 | `ZhijiePagesUI` | 前端 JS 全局：功能页路由 go 入口 | 同上 |
+
+> 以下 4 个**不是缺失类**，是前端 JS 全局，库内已有定义：`ZhijieConnect`（`app/assets/connect.js`）、`ZhijiePair`（`app/assets/pair.js`）、`ZhijieScan`（`app/assets/scan.js`）、`ZhijiePagesUI`（`app/assets/pages.js`）。此前误列为缺失，现已更正；实际缺失为上表 17 个 Java 类。
 
 
 ## 自备清单（构建前）
