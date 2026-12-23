@@ -1,6 +1,6 @@
 # JERSIX AI 智能眼镜
 
-开源 AI 智能眼镜配套项目：Android App 前端源码（原生层仅 MainActivity 桥接壳，17 个同包 Java 类未开源，见 app/android/DEPENDENCIES.md）+ 设备管理后台 + PHP/MySQL 后端 API + 数据库设计 + 产品文档。
+开源 AI 智能眼镜配套项目：Android App 前端源码（原生层为 MainActivity 桥接壳 + 17 个同包类脱敏桩（stub，非协议/功能实现），见 app/android/DEPENDENCIES.md）+ 设备管理后台 + PHP/MySQL 后端 API + 数据库设计 + 产品文档。
 
 ![JERSIX AI 智能眼镜产品图](screenshots/product.png)
 
@@ -24,7 +24,7 @@
 │   ├── index.html / app.js / pages.js / style.css
 │   ├── task-machine.js / i18n.js / capture-controls.js / pages-data.js
 │   ├── splash.js / connect.js / pair.js / scan.js / logo-icon.svg / logo-mark.svg / favicon.ico
-├── app/android/       # 原生桥接壳 MainActivity.java + AndroidManifest.xml + build.gradle/settings.gradle/DEPENDENCIES.md（17 个同包 Java 类与第三方 libs/jniLibs/res/keystore 均不含，补依赖也不能直接编译/构建发布 APK）
+├── app/android/       # MainActivity 桥接壳 + 17 个同包类桩（*.java，无操作/空返回）+ Manifest/build.gradle/settings.gradle/DEPENDENCIES.md/res/xml 网络配置（第三方 libs/jniLibs/完整 res/keystore 不含，桩非协议实现，仍不能构建发布 APK）
 ├── admin/
 │   └── index.html     # 设备管理后台（单页）
 ├── api/
@@ -73,7 +73,7 @@ GET /api/index.php?action=health
 
 ### 4. App 前端
 
-`app/assets/` 为 App 的 WebView 前端源码；`app/android/` 仅为桥接壳，蓝牙/热点等 17 个同包 Java 类未开源（协议部分未开源），不能补齐第三方依赖后直接编译。模型 API Key 由使用者在 App 内「我的 → AI 模型」自行填入，源码与安装包均不内置任何密钥。说明见 [`docs/app-readme.md`](docs/app-readme.md)。
+`app/assets/` 为 App 的 WebView 前端源码；`app/android/` 为桥接壳 + 17 个同包类脱敏桩：桩仅提供签名供结构/编译参考，方法无操作或返回空，蓝牙/热点协议未开源；加之第三方 libs/jniLibs/完整 res/keystore 不含，仍不能构建发布 APK。模型 API Key 由使用者在 App 内「我的 → AI 模型」自行填入，源码与安装包均不内置任何密钥。说明见 [`docs/app-readme.md`](docs/app-readme.md)。
 
 ## 截图
 
@@ -82,7 +82,7 @@ GET /api/index.php?action=health
 ## 安全与脱敏说明
 
 - 仓库内不含任何真实 API Key、数据库密码、管理员密码、令牌或个人设备标识；配置一律通过 `api/config.example.php` 模板由部署者自填。
-- 管理员密码/App Key 配置推荐 `password_hash()`（旧 SHA-256 兼容迁移）；登录失败限流；App 上报可选 HMAC 签名（见 `api/config.example.php`）。
+- 管理员密码/App Key 配置推荐 `password_hash()`（旧 SHA-256 兼容迁移）；登录失败限流为服务端文件计数（按 IP+账号，清 cookie 不能绕过）；App 上报 HMAC 默认强制（未配 secret 返回 503，迁移期才可显式关闭）。共享静态 App Key 泄漏即可伪造上报，必须配合 HMAC 并定期轮换：生成新 Key/Secret→更新服务器配置与新版 App→旧版停用后删除旧值，泄漏立即轮换（见 `api/config.example.php`）。
 - `.gitignore` 已排除 `*.apk`、`*.aab`、签名文件、`.env` 与密钥类文件，请勿强制提交。
 - APK 安装包、固件与第三方反编译源码因体积、版权与隐私原因不纳入仓库。
 
