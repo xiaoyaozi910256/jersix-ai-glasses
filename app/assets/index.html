@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="zh-CN" style="font-size:14px">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#F2F4EF">
+<title>JERSIX AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ===== 开机动画（复刻 HeyCyan 品牌化，替换JERSIX AI） ===== -->
+<div class="splash" id="splash" aria-label="JERSIX AI 启动动画">
+  <div class="splash-center">
+    <svg class="splash-logo" viewBox="0 0 1024 1024" aria-hidden="true">
+      <defs>
+        <linearGradient id="splashGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#5CEFC8"/><stop offset="0.5" stop-color="#25D8B5"/><stop offset="1" stop-color="#6FE6FF"/>
+        </linearGradient>
+        <filter id="splashGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path class="splash-path" d="M512 516 C456 590 386 678 266 678 C126 678 112 346 256 346 C378 346 450 437 512 516 C574 595 646 678 768 678 C912 678 898 346 758 346 C640 346 566 432 512 516 Z"
+            fill="none" stroke="url(#splashGrad)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" filter="url(#splashGlow)"/>
+    </svg>
+    <div class="splash-brand">JERSIX AI</div>
+    <div class="splash-sub">JIESHEN AI TECHNOLOGY GROUP</div>
+  </div>
+  <div class="splash-foot">AI-Native Personal Health Wearable Company</div>
+  <button class="splash-skip" id="splashSkip" aria-label="跳过开机动画">跳过 <span>›</span></button>
+</div>
+
+<!-- ===== 连接设备页（复刻 HeyCyan 全屏 3D 星空波浪） ===== -->
+<div class="connect-page" id="connectPage" role="dialog" aria-label="连接眼镜设备" style="display:none">
+  <canvas id="connectCanvas" class="connect-canvas"></canvas>
+  <div class="connect-top">
+    <svg class="connect-logo" viewBox="0 0 1024 1024" aria-hidden="true">
+      <path d="M512 516 C456 590 386 678 266 678 C126 678 112 346 256 346 C378 346 450 437 512 516 C574 595 646 678 768 678 C912 678 898 346 758 346 C640 346 566 432 512 516 Z"
+            fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="connect-brand">JERSIX AI</div>
+  </div>
+  <button class="connect-btn" id="connectDeviceBtn">连接设备</button>
+  <nav class="connect-nav">
+    <button class="on"><span class="cn-ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>首页</span></button>
+    <button><span class="cn-ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="2"/><circle cx="16" cy="10" r="2"/><path d="M4 18c0-2 2-3 4-3s4 1 4 3M12 18c0-2 2-3 4-3s4 1 4 3"/></svg></span><span>AI</span></button>
+    <button><span class="cn-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></span><span>我的</span></button>
+  </nav>
+</div>
+
+<!-- ===== 设备配对引导页（复刻 HeyCyan 配对准备页，支持 IP 自动多语言） ===== -->
+<div class="pair-page" id="pairPage" role="dialog" aria-label="设备配对引导" style="display:none">
+  <button class="pair-back" id="pairBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <div class="pair-body">
+    <svg class="pair-logo" viewBox="0 0 120 84" aria-hidden="true">
+      <rect x="6" y="10" width="44" height="64" rx="12" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-12 28 42)"/>
+      <rect x="70" y="10" width="44" height="64" rx="12" fill="none" stroke="#fff" stroke-width="4" transform="rotate(12 92 42)"/>
+      <path d="M52 34c-8 0-8 16 0 16M68 34c8 0 8 16 0 16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <h2 id="pairTitle">准备好你的设备进行配对</h2>
+    <div class="pair-steps" id="pairSteps">
+      <p><span class="pair-num">1.</span> <span>将设备开机并确认指示灯闪烁</span></p>
+      <p><span class="pair-num">2.</span> <span>设备开机后指示灯未闪烁，请充电一会再试</span></p>
+      <p><span class="pair-num">3.</span> <span>指示灯已闪烁，下一步</span></p>
+    </div>
+  </div>
+  <button class="pair-next" id="pairNext">下一步</button>
+</div>
+
+<!-- ===== 设备搜索页（复刻 HeyCyan 3D 雷达扫描，真实 BLE 连接） ===== -->
+<div class="scan-page" id="scanPage" role="dialog" aria-label="搜索设备" style="display:none">
+  <div class="scan-head">
+    <button class="scan-back" id="scanBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <h2 id="scanTitle">设备</h2>
+  </div>
+  <div class="scan-body">
+    <canvas id="scanCanvas" class="scan-canvas"></canvas>
+    <div class="scan-status" id="scanStatus">搜索设备中...</div>
+    <p class="scan-hint" id="scanHint">请保持设备开启，开启“手机蓝牙”和“位置开关”，并确认设备上的指示灯闪烁。</p>
+    <button class="scan-retry hidden" id="scanRetry">重新搜索</button>
+  </div>
+</div>
+
+<!-- ===== 引导页（复刻 HeyCyan 引导结构，品牌替换为 JERSIX AI） ===== -->
+<div class="guide" id="guide" aria-label="JERSIX AI 使用引导" style="display:none"></div>
+
+<div class="app" id="app">
+  <!-- shared top bar -->
+  <header class="topbar">
+    <div class="brand" aria-label="JERSIX AI">
+      <img src="logo-icon.svg" alt="JERSIX AI Logo">
+      <div>
+        <div class="brand-name"><b>JERSIX AI</b></div>
+        <div class="brand-sub">JERSIX AI · VISION OS</div>
+      </div>
+    </div>
+    <button class="link-pill" id="linkPill" data-state="idle" aria-label="眼镜连接状态，轻触连接或断开">
+      <span class="dot"></span><span id="linkText">未连接</span><span class="pill-bat" id="topBat"></span>
+    </button>
+  </header>
+
+  <main class="main">
+    <!-- ================= HOME ================= -->
+    <section class="screen on" id="screen-home" aria-label="镜界首页">
+      <div class="scroll home-scroll">
+        <div class="home-head">
+          <div>
+            <p class="greeting"><i></i><span id="greeting">晚上好</span> · <span id="greetingSub">今天看见什么？</span></p>
+            <h1>让眼前的世界，<br>成为你的<em>第二大脑</em>。</h1>
+          </div>
+          <div class="today-chip"><b id="dateDay">20</b><span id="dateMonth">DEC</span></div>
+        </div>
+
+        <div class="device-hero" id="deviceHero" data-state="idle">
+          <div class="hero-top">
+            <span class="hero-kicker">PRIMARY WEARABLE · 01</span>
+            <span class="hero-live"><i></i><span id="heroLive">等待连接</span></span>
+          </div>
+          <div class="hero-main">
+            <div>
+              <div class="hero-label">你的智能眼镜</div>
+              <div class="hero-name" id="heroName">博士眼镜</div>
+              <div class="hero-id" id="heroId">AIMB-G2pro_07E8 · 待连接</div>
+            </div>
+            <div class="battery-orb" id="batteryOrb" aria-label="眼镜电量">
+              <div class="center"><span class="num" id="heroBat">--</span><span class="pct">%</span></div>
+              <span class="sub">充电中</span>
+            </div>
+          </div>
+          <p class="hero-detail" id="heroDetail">轻触连接，唤醒你的第一视角。</p>
+          <div class="hero-foot">
+            <button class="hero-cta" id="heroConnect"><span id="heroCtaText">连接眼镜</span><i data-icon="arrow-up-right"></i></button>
+            <button class="hero-ghost" id="heroArchive"><i data-icon="scan"></i>设备档案</button>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div><span class="eyebrow">INSTANT CAPTURE</span><h2>镜界 · 即刻</h2></div>
+          <button class="text-btn" id="allControls">全部控制<i data-icon="chevron-right"></i></button>
+        </div>
+        <div class="capture-deck">
+          <button class="shutter-card" id="cardPhoto" data-cmd="photo" aria-label="让眼镜拍照并发送到 AI 对话">
+            <div class="sc-top"><i data-icon="aperture"></i> CAPTURE A MOMENT</div>
+            <div class="sc-title">拍一张</div>
+            <div class="sc-sub">把此刻，交给第一视角。</div>
+            <div class="shutter-aperture"><i data-icon="camera"></i></div>
+            <div class="sc-state"><i></i><span id="photoState">拍照并识别</span></div>
+          </button>
+          <button class="action-mini" id="cardVideo" data-cmd="video" aria-label="切换眼镜录像">
+            <span class="am-badge" id="videoBadge">READY</span>
+            <span class="am-icon"><i data-icon="video"></i></span>
+            <span class="am-name" id="videoTitle">录像</span>
+            <span class="am-sub" id="videoState">开始第一视角记录</span>
+          </button>
+          <button class="action-mini" id="cardRecord" data-cmd="record" aria-label="切换眼镜录音">
+            <span class="am-badge">AUDIO</span>
+            <span class="am-icon"><i data-icon="mic"></i></span>
+            <span class="am-name">录音</span>
+            <span class="am-sub" id="recordState">切换眼镜拾音状态</span>
+          </button>
+        </div>
+        <div class="capture-flow hidden" id="captureFlow" role="status" aria-live="polite">
+          <div class="cf-top"><span class="eyebrow" id="cfEyebrow">NEXT STEP</span><i class="cf-dot" id="cfDot"></i></div>
+          <h3 id="cfTitle"></h3>
+          <p id="cfDesc"></p>
+          <div class="cf-actions" id="cfActions"></div>
+        </div>
+        <button class="preview-strip" id="openPreview" aria-label="打开全屏实景预览">
+          <span class="pv-ic"><i data-icon="play"></i></span>
+          <span class="pv-txt"><span class="pv-t">实景预览</span><span class="pv-s" id="previewStripSub">连接眼镜热点，播放第一视角 RTSP 画面</span></span>
+          <span class="pv-pill" id="previewStripPill">需连接</span>
+          <i data-icon="chevron-right" class="ic chev"></i>
+        </button>
+        <button class="preview-strip nav-entry" id="openNav" aria-label="打开高德导航">
+          <span class="pv-ic"><i data-icon="compass"></i></span>
+          <span class="pv-txt"><span class="pv-t">高德导航</span><span class="pv-s">全屏地图 · 路线规划 · 实时跟随</span></span>
+          <span class="pv-pill">高德</span><i data-icon="chevron-right" class="ic chev"></i>
+        </button>
+
+        <div class="section-head">
+          <div><span class="eyebrow">JERSIX AI INSPIRATION</span><h2>JERSIX AI 灵感</h2></div>
+          <button class="text-btn" id="allSkills">全部技能<i data-icon="chevron-right"></i></button>
+        </div>
+        <div class="insight-scroll">
+          <button class="insight-card a" data-skill="identify">
+            <span class="in-arrow"><i data-icon="arrow-up-right"></i></span>
+            <span class="in-ic"><i data-icon="eye"></i></span>
+            <span class="in-k">SEE · 01</span><span class="in-t">识物</span>
+            <span class="in-s">看一眼，问世界。<br>眼前的一切都有答案。</span>
+          </button>
+          <button class="insight-card b" data-skill="translate">
+            <span class="in-arrow"><i data-icon="arrow-up-right"></i></span>
+            <span class="in-ic"><i data-icon="languages"></i></span>
+            <span class="in-k">SPEAK · 02</span><span class="in-t">译界</span>
+            <span class="in-s">把对话，译成母语。<br>跨语言，也能自然交流。</span>
+          </button>
+          <button class="insight-card c" data-skill="meeting">
+            <span class="in-arrow"><i data-icon="arrow-up-right"></i></span>
+            <span class="in-ic"><i data-icon="note"></i></span>
+            <span class="in-k">REMEMBER · 03</span><span class="in-t">纪要</span>
+            <span class="in-s">让重要的话<br>被记住、被执行。</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= AI ================= -->
+    <section class="screen" id="screen-ai" aria-label="JERSIX AI 对话">
+      <div class="chat-head">
+        <div><span class="eyebrow">JERSIX AI INTELLIGENCE</span><h2>问JERSIX AI，看见更多。</h2></div>
+        <button class="model-pill" id="modelPill" aria-label="配置 AI 模型"><i></i><span id="modelPillText">模型未配置</span></button>
+      </div>
+      <div class="chat-scroll" id="chatScroll">
+        <div class="setup-banner" id="aiSetupBanner">
+          <i data-icon="key"></i>
+          <div><b>云端 AI 服务，解锁完整JERSIX AI</b>未配置时可离线快控眼镜；识物、翻译、OCR 等 AI 技能需模型。</div>
+          <button data-open-ai>去配置</button>
+        </div>
+        <div class="chat-welcome" id="chatWelcome">
+          <h3>你好，我是<em>JERSIX AI</em>。<br>看见什么，尽管问我。</h3>
+          <p>用一句话，或一张眼前的画面开始。配好模型后我会识别、翻译、总结；不想打字，也可以直接对我说“拍一张”。</p>
+          <div class="starter-grid">
+            <button class="starter" data-starter="identify"><span class="st-ic"><i data-icon="scan"></i></span>看看眼前<br>是什么</button>
+            <button class="starter" data-starter="translate"><span class="st-ic"><i data-icon="languages"></i></span>把这句话<br>翻译一下</button>
+            <button class="starter" data-starter="note"><span class="st-ic"><i data-icon="note"></i></span>记下此刻<br>一个想法</button>
+            <button class="starter" data-starter="voice"><span class="st-ic"><i data-icon="waveform"></i></span>按住灵感<br>直接说</button>
+          </div>
+        </div>
+        <button id="stopRead" class="hidden">停止朗读</button><div class="messages" id="messages"></div>
+      </div>
+      <section id="visionPanel" class="hidden" aria-label="连续识图">
+        <div id="visionModes"><p>每轮用眼镜拍一张并发送给 AI，保留本次对话。离开对话即停止。</p>
+          <button id="visionHands">语音每问一拍</button> <button id="visionAsk">手动提问</button> <button id="visionBurst">自动连拍 3 张</button></div>
+        <div id="visionBar" class="hidden"><span role="status" id="visionStatus"></span><button id="visionStop">停止</button></div>
+      </section>
+      <div class="chat-tools" id="chatTools">
+        <button class="chat-chip" id="visionToggle" aria-controls="visionPanel" aria-expanded="false"><i data-icon="camera"></i>连续识图</button>
+        <button class="chat-chip call-chip" id="startVoiceCall"><i data-icon="waveform"></i>连续对话</button>
+        <button class="chat-chip" id="checkHands">检测眼镜麦克风</button>
+        <button class="chat-chip call-chip video" id="startVideoCall"><i data-icon="video"></i>实时视频</button>
+        <button class="chat-chip" data-local="看看眼前是什么？"><i data-icon="eye"></i>看看眼前</button>
+        <button class="chat-chip" data-local="帮我整理一下今天的想法"><i data-icon="sparkles"></i>整理想法</button>
+        <button class="chat-chip" data-local="拍一张"><i data-icon="camera"></i>拍一张</button>
+        <button class="chat-chip" data-local="查一下电量"><i data-icon="battery"></i>查电量</button>
+      </div>
+      <div class="composer" id="composer">
+        <div class="attachment hidden" id="attachment">
+          <img id="attachmentImg" alt="待发送的图片">
+          <div><b>附上眼前这张画面</b><span id="attachmentName">将随下一条消息发送</span></div>
+          <button id="removeAttachment" aria-label="移除图片"><i data-icon="x"></i></button>
+        </div>
+        <div class="compose-bar">
+          <button class="compose-tool" id="attachBtn" aria-label="添加图片"><i data-icon="image-plus"></i></button>
+          <div class="compose-input"><textarea id="chatInput" rows="1" placeholder="问眼前，或说“拍一张”" enterkeyhint="send"></textarea></div>
+          <button class="compose-tool" id="micBtn" aria-label="语音输入"><i data-icon="mic"></i></button>
+          <button class="send-btn" id="sendBtn" aria-label="发送"><i data-icon="arrow-up"></i></button>
+        </div>
+        <div class="voice-hint" id="voiceHint">正在听你说…</div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*">
+    </section>
+
+    <!-- ================= SKILLS ================= -->
+    <section class="screen" id="screen-skills" aria-label="AI 技能">
+      <div class="scroll">
+        <div class="skills-head">
+          <span class="eyebrow">CAPABILITIES · 12 WAYS TO SEE</span>
+          <h1>看见，<em>只是开始。</em></h1>
+          <p>选一种场景，让JERSIX AI 用你眼前的世界回答问题。标着“本地控制”的无需模型；其余需要你配置云端 AI。</p>
+          <div class="skills-pulse">
+            <div class="pulse-item" id="pulseHardware"><i></i><span>硬件链路检测中</span></div>
+            <div class="pulse-item" id="pulseModel"><i></i><span>AI 模型未配置</span></div>
+          </div>
+        </div>
+        <div class="filters" id="skillFilters">
+          <button class="filter on" data-filter="all">全部</button>
+          <button class="filter" data-filter="视觉">视觉</button>
+          <button class="filter" data-filter="沟通">沟通</button>
+          <button class="filter" data-filter="效率">效率</button>
+          <button class="filter" data-filter="探索">探索</button>
+        </div>
+        <div class="skills-grid" id="skillsGrid"></div>
+        <p class="skills-foot" id="skillsFoot">所有 AI 结果仅供参考；医疗、工业、电气等专业场景请咨询有资质的专业人员。</p>
+      </div>
+    </section>
+
+    <!-- ================= MEMORY ================= -->
+    <section class="screen" id="screen-memory" aria-label="影像与手记">
+      <div class="scroll">
+        <div class="memory-head">
+          <span class="eyebrow">MEMORY · YOUR FIRST-PERSON ARCHIVE</span>
+          <h1>留住看见的，<em>每一刻。</em></h1>
+          <p>眼镜影像与本地手记，都是你的第一视角记忆。</p>
+        </div>
+        <div class="segment" id="memorySeg">
+          <button class="on" data-mem="media">眼镜影像</button>
+          <button data-mem="notes">视界手记</button>
+        </div>
+        <div id="memMedia">
+          <div class="media-hero">
+            <span class="mh-k">WIRELESS BRIDGE · WI‑FI</span>
+            <h3>让第一视角，<br>回到你的相册。</h3>
+            <p>连接眼镜 Wi‑Fi 热点，读取清单并下载真实照片、视频与录音。</p>
+            <div class="mh-bottom">
+              <button class="media-btn primary" id="btnSyncStart"><i data-icon="refresh"></i>启动媒体同步</button>
+              <button class="media-btn ghost" id="btnSyncStop"><i data-icon="x"></i>结束同步</button>
+            </div>
+          </div>
+          <div class="status-list">
+            <div class="status-row" id="mediaBleRow"><i class="st-bullet"></i><b>BLE 控制链路</b><span id="mediaBleText">等待连接</span></div>
+            <div class="status-row" id="mediaHotRow"><i class="st-bullet"></i><b>眼镜热点</b><span id="mediaHotText">尚未连接</span></div>
+            <div class="status-row" id="mediaFileRow"><i class="st-bullet"></i><b>文件传输</b><span id="mediaFileText">等待同步</span></div>
+          </div>
+          <div id="syncOutcome"></div>
+          <div class="honesty-note"><i data-icon="info"></i><p>第一次同步时，系统会弹出连接眼镜 Wi‑Fi 的授权提示，请点「连接」。JERSIX AI 只在手机与眼镜热点之间读取 <code>/files/media.config</code> 并下载到本机相册，不上传云端；结束后自动请求眼镜关闭热点。</p></div>
+          <div id="albumSection"></div>
+        </div>
+        <div id="memNotes" class="hidden">
+          <div class="note-composer">
+            <textarea id="noteInput" placeholder="记下此刻的想法、待办或灵感…"></textarea>
+            <div class="nc-foot"><span class="nc-hint">仅保存在本机</span><span style="flex:1"></span><button class="add-mini" id="noteMic" aria-label="语音记笔记" style="width:32px;height:32px;border-radius:10px;background:var(--paper);display:grid;place-items:center;color:var(--ink2);margin-right:5px"><i data-icon="mic"></i></button><button class="note-save" id="noteSave"><i data-icon="plus"></i>存入记忆</button></div>
+          </div>
+          <div class="section-head" style="margin-top:20px"><div><span class="eyebrow">LOCAL NOTES</span><h2 style="font-size:1.2857rem">你的手记</h2></div><span class="eyebrow" id="notesCount"></span></div>
+          <div id="notesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ME ================= -->
+    <section class="screen" id="screen-me" aria-label="我的">
+      <div class="scroll">
+        <div class="me-head"><span class="eyebrow">MY JERSIX AI · LOCAL FIRST</span></div>
+        <div class="me-card">
+          <div><h1>JERSIX AI</h1><p>看见 · 理解 · 行动<br>你的数据，留在你的设备里。</p></div>
+        </div>
+
+        <div class="settings-title">WEARABLE · 我的眼镜</div>
+        <div class="set-card">
+          <button class="set-row" id="meLanguageRow"><span class="set-icon"><i data-icon="languages"></i></span><span class="set-txt"><b>语言</b><span id="meLanguageSub">自动 · 跟随位置</span></span><span class="set-val" id="meLanguageVal">简体中文</span><i data-icon="chevron-right" class="ic chev"></i></button>
+          <button class="set-row" id="meDeviceRow"><span class="set-icon"><i data-icon="scan"></i></span><span class="set-txt"><b>博士眼镜</b><span id="meDeviceSub">连接后读取硬件与固件</span></span><span class="set-val" id="meDeviceVal">未连接</span><i data-icon="chevron-right" class="ic chev"></i></button>
+          <div class="set-row"><span class="set-icon"><i data-icon="waveform"></i></span><span class="set-txt"><b>语音唤醒</b><span>向眼镜发送开启 / 关闭指令</span></span><button class="switch" id="meVoiceSwitch" role="switch" aria-checked="false" aria-label="语音唤醒"><span class="sr">语音唤醒</span></button></div>
+          <button class="set-row" id="mePreviewRow"><span class="set-icon"><i data-icon="play"></i></span><span class="set-txt"><b>实景预览</b><span>连接眼镜热点，播放 RTSP 实况</span></span><span class="set-val" id="mePreviewVal">待机</span><i data-icon="chevron-right" class="ic chev"></i></button>
+        </div>
+
+        <div class="settings-title">CAPTURE · 拍摄交互</div>
+        <div id="captureSettingsHost"></div>
+
+        <div class="settings-title">INTELLIGENCE · 智能</div>
+        <div class="set-card">
+          <button class="set-row" id="walletOpen"><span class="set-icon"><i data-icon="sparkles"></i></span><span class="set-txt"><b>我的积分与消息</b><span>充值订单 · 云端服务 · 眼镜播报</span></span><span class="set-val" id="walletLabel">查看</span></button>
+          <button class="set-row" id="meAiRow"><span class="set-icon"><i data-icon="sparkles"></i></span><span class="set-txt"><b>AI 模型</b><span>云端统一管理 · 连接测试</span></span><span class="set-val" id="meAiVal">未配置</span><i data-icon="chevron-right" class="ic chev"></i></button>
+          <button class="set-row" id="meFontRow"><span class="set-icon"><i data-icon="sliders"></i></span><span class="set-txt"><b>字体大小</b><span>调整 App 文字显示 · 即时预览</span></span><span class="set-val" id="fontScaleVal">标准 100%</span><i data-icon="chevron-right" class="ic chev"></i></button>
+          <div class="set-row"><span class="set-icon"><i data-icon="volume"></i></span><span class="set-txt"><b>眼镜识图播报</b><span>拍照识别后只用眼镜扬声器播报</span></span><button class="switch" id="photoReadSwitch" role="switch" aria-checked="true" aria-label="眼镜识图播报"></button></div>
+          <button class="set-row" id="testGlassesSpeaker"><span class="set-icon"><i data-icon="volume"></i></span><span class="set-txt"><b>测试眼镜扬声器</b><span>播放一句测试语音，不使用手机外放</span></span></button>
+          <div class="set-row"><span class="set-icon"><i data-icon="waveform"></i></span><span class="set-txt"><b>第二键连续对话</b><span>回答后自动接听，按需拍照识别。说“结束对话”停止。</span></span><button class="switch" id="keyConversationSwitch" role="switch" aria-checked="true" aria-label="第二键连续对话"></button></div>
+          <button class="set-row" id="voiceSetup"><span class="set-icon"><i data-icon="waveform"></i></span><span class="set-txt"><b>声纹与播报</b><span>本人声纹 · 开口打断 · 音色与语速</span></span><i data-icon="chevron-right"></i></button>
+          <div class="set-row"><span class="set-icon"><i data-icon="waveform"></i></span><span class="set-txt"><b>连续对话云端校正</b><span>将每句追问语音发送到云端转写，超时自动使用本地结果。关闭后追问仅在本地转写。</span></span><button class="switch" id="handsCloudSwitch" role="switch" aria-checked="true" aria-label="连续对话云端校正"></button></div>
+          <div class="set-row"><span class="set-icon"><i data-icon="volume"></i></span><span class="set-txt"><b>自动朗读其他回答</b><span>AI 回复后只从眼镜内置扬声器播报</span></span><button class="switch" id="autoReadSwitch" role="switch" aria-checked="false" aria-label="自动朗读回答"><span class="sr">自动朗读回答</span></button></div>
+          <div class="set-row"><span class="set-icon"><i data-icon="compass"></i></span><span class="set-txt"><b>联网搜索</b><span>搜索能力取决于当前模型和搜索服务</span></span><button class="switch" id="webSearchSwitch" role="switch" aria-checked="true" aria-label="联网搜索"><span class="sr">联网搜索</span></button></div>
+          <label class="set-row"><span class="set-icon"><i data-icon="sparkles"></i></span><span class="set-txt"><b>思考模式（兼容模型）</b><span>自动模式优先语音速度，文字与深度提问使用高强度思考</span></span><select id="thinkingMode"><option value="auto">自动</option><option value="disabled">快速</option><option value="low">低</option><option value="high">高</option><option value="max">最高</option></select></label>
+          <button class="set-row" id="meClearChat"><span class="set-icon"><i data-icon="trash"></i></span><span class="set-txt"><b>清空对话</b><span>只清除本机聊天记录，不动其他数据</span></span><i data-icon="chevron-right" class="ic chev"></i></button>
+        </div>
+
+        <div class="settings-title">OPEN &amp; AUDITABLE · 关于与隐私</div>
+        <div class="set-card">
+          <button class="set-row" id="meDiagRow"><span class="set-icon"><i data-icon="terminal"></i></span><span class="set-txt"><b>BLE 链路诊断</b><span>查看真实帧、GATT 回执与错误</span></span><span class="set-val" id="diagCountVal">0 条</span><i data-icon="chevron-right" class="ic chev"></i></button>
+          <button class="set-row" id="mePrivacyRow"><span class="set-icon"><i data-icon="shield"></i></span><span class="set-txt"><b>数据与隐私</b><span>云端处理 · 设备上报 · 本地数据</span></span><i data-icon="chevron-right" class="ic chev"></i></button>
+          <div class="set-row"><span class="set-icon"><i data-icon="info"></i></span><span class="set-txt"><b>版本</b><span>JERSIX AI · 独立重构版</span></span><span class="set-val" id="versionVal">v1.0.0</span></div>
+        </div>
+        <div class="me-footer"><img src="logo-icon.svg" alt="">JERSIX AI VISION OS · INTELLIGENCE, WITHIN SIGHT.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- bottom dock -->
+  <nav class="dock" id="dock" aria-label="主导航">
+    <button class="on" data-go="home"><span class="nav-ic"><i data-icon="glasses"></i></span><span>镜界</span></button>
+    <button data-go="ai"><span class="nav-ic"><i data-icon="sparkles"></i></span><span>Agent</span></button>
+    <button data-go="skills"><span class="nav-ic"><i data-icon="grid"></i></span><span>技能</span></button>
+    <button data-go="memory"><span class="nav-ic"><i data-icon="bookmark"></i></span><span>记忆</span></button>
+    <button data-go="me"><span class="nav-ic"><i data-icon="user"></i></span><span>我的</span></button>
+  </nav>
+</div>
+
+<!-- sheets -->
+<div class="backdrop" id="backdrop"></div>
+
+<style>
+#sheet-account .sheet-body{overflow-y:auto;padding-bottom:64px}
+#sheet-account nav{display:flex;gap:8px;margin:14px 0}#sheet-account button:not(.sheet-close){background:#e6f1ef;color:#11685f;font-weight:600;border-radius:12px;padding:10px 15px;border:0}
+#sheet-account button.current{background:#124943;color:white}
+#accountBody article{border:1px solid #7894a633;padding:16px;border-radius:16px;margin-bottom:12px;overflow-wrap:anywhere}
+#accountBody p{margin:8px 0;color:var(--muted);white-space:pre-wrap;font-size:14px;line-height:1.65}
+#accountBody h3{font-size:16px;margin:20px 0 12px}
+#accountBody .balance{background:linear-gradient(125deg,#163b49,#116b60);color:#e8fff9;font-size:13px}
+#accountBody strong{display:block;font-size:36px;margin:8px 0}#accountStatus{font-size:13px;color:var(--muted)}
+</style>
+<section class="sheet" id="sheet-account" role="dialog" aria-label="我的积分与消息">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow">JERSIX CLOUD</span><h2>我的积分与消息</h2></div><button class="sheet-close" aria-label="关闭" data-close><i data-icon="x"></i></button></div>
+  <div class="sheet-body"><div id="accountStatus" role="status">正在同步</div>
+  <nav><button id="accountPoints">我的积分</button><button id="accountNews">消息中心</button><button id="accountRefresh">刷新</button></nav>
+  <div id="accountBody"></div></div>
+</section>
+<section class="sheet" id="sheet-voice" role="dialog" aria-label="声纹与播报">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow">JERSIX AI · VOICE</span><h2>声纹与播报</h2></div><button class="sheet-close" aria-label="关闭" data-close><i data-icon="x"></i></button></div>
+  <div class="sheet-body voice-options">
+    <label>连续对话时开口打断<input id="bargeVoice" type="checkbox" checked></label>
+    <p>播报时通过眼镜麦克风听取插话。通话音频不可用时，可按右侧第二键或点“打断”。</p>
+    <div class="voice-card">
+      <label>仅响应本人<input id="ownerVoice" type="checkbox" disabled></label>
+      <p>佩戴眼镜，在安静环境中分三次朗读。仅在本机提取并加密保存声纹，不上传录入语音。用于过滤对话中的其他声音，不能用于身份认证。</p>
+      <strong id="voiceStatus" role="status">正在读取声纹设置…</strong>
+      <p id="voicePhrase"></p>
+      <div><button id="voiceRecord">录入第 1 句</button><button id="voiceCancel" hidden>取消</button><button id="voiceDelete" hidden>删除声纹</button></div>
+      <div id="voiceExtra" hidden><button id="voiceCheck">测试本人声音</button><button id="voiceKeyRecord">校准按键声纹</button></div>
+      <p id="voiceGuide"></p>
+    </div>
+    <label>播报音色<select id="voiceTone"><option value="">系统默认</option></select></label>
+    <label>快捷调节<select id="voicePreset"><option value="">选择风格</option><option value="soft">柔和</option><option value="clear">明亮</option><option value="deep">沉稳</option></select></label>
+    <label>语速 <output id="rateLabel"></output><input id="voiceRate" type="range" min="60" max="160" step="5" value="100"></label>
+    <label>音调 <output id="pitchLabel"></output><input id="voicePitch" type="range" min="70" max="140" step="5" value="100"></label>
+    <div><button id="voiceTest">眼镜试听</button><button id="voiceDefault">恢复默认音色</button></div>
+  </div>
+</section>
+<section class="sheet" id="sheet-device" role="dialog" aria-label="设备档案">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow">DEVICE DOSSIER</span><h2>我的眼镜</h2><p>实时来自眼镜的 GATT / BLE 回报，不是写死的展示数据。</p></div><button class="sheet-close" data-close><i data-icon="x"></i></button></div>
+  <div class="sheet-body">
+    <div class="device-sheet-hero"><div><h3>博士眼镜</h3><p id="dsId">AIMB-G2pro_07E8 · EA:26:07:17:07:E8</p></div><div class="dsh-bat"><b id="dsBat">--%</b><span id="dsCharge">未连接</span></div></div>
+    <div class="sheet-section">READ FROM GLASSES · 本机实读</div>
+    <div class="kv-card">
+      <div class="kv-row"><span class="k">蓝牙名称</span><span class="v mono" id="dsName">—</span></div>
+      <div class="kv-row"><span class="k">蓝牙地址</span><span class="v mono" id="dsMac">EA:26:07:17:07:E8</span></div>
+      <div class="kv-row"><span class="k">硬件版本</span><span class="v mono" id="dsHw">连接后读取</span></div>
+      <div class="kv-row"><span class="k">固件版本</span><span class="v mono" id="dsFw">连接后读取</span></div>
+      <div class="kv-row"><span class="k">System ID</span><span class="v mono" id="dsSys">—</span></div>
+      <div class="kv-row"><span class="k">序列号</span><span class="v" id="dsSerial">眼镜未提供（读回为空）</span></div>
+      <div class="kv-row"><span class="k">扩展信息</span><span class="v" id="dsPeer">开启预览时由眼镜上报</span></div>
+    </div>
+    <div class="sheet-section">QUICK ACTIONS · 再控制</div>
+    <button class="wide-action" id="dsBattery"><i data-icon="battery"></i><span>刷新电量</span><small>→ 电量查询帧</small></button>
+    <button class="wide-action" id="dsDisconnect"><i data-icon="x"></i><span>断开眼镜连接</span><small>保留系统配对 · 可从首页重新连接</small></button>
+    <button class="wide-action" id="dsControls"><i data-icon="sliders"></i><span>打开全部硬件控制</span><small>拍照 / 录像 / 预览 / 同步</small></button>
+    <button class="wide-action" id="dsDiag"><i data-icon="terminal"></i><span>打开链路诊断</span><small>查看原始 BLE 帧</small></button>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-controls" role="dialog" aria-label="全部硬件控制">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow">HARDWARE CONSOLE</span><h2>全部控制</h2><p>指令帧来自官方 App 的 GlassesLink。写入成功 ≠ 已执行，状态以眼镜回执为准。</p></div><button class="sheet-close" data-close><i data-icon="x"></i></button></div>
+  <div class="sheet-body">
+    <div class="sheet-section">CAPTURE · 影像与声音</div>
+    <div class="control-list">
+      <button class="ctl-btn" data-cmd="photo"><span class="ctl-ic"><i data-icon="camera"></i></span>拍一张</button>
+      <button class="ctl-btn" data-cmd="video_start"><span class="ctl-ic"><i data-icon="video"></i></span>开始录像</button>
+      <button class="ctl-btn danger" data-cmd="video_stop"><span class="ctl-ic"><i data-icon="square"></i></span>停止录像</button>
+      <button class="ctl-btn" data-cmd="record_toggle"><span class="ctl-ic"><i data-icon="mic"></i></span>录音切换</button>
+    </div>
+    <div class="sheet-section">STREAM · 无线链路</div>
+    <div class="control-list">
+      <button class="ctl-btn success" data-cmd="preview_start"><span class="ctl-ic"><i data-icon="play"></i></span>开启实时预览</button>
+      <button class="ctl-btn danger" data-cmd="preview_stop"><span class="ctl-ic"><i data-icon="square"></i></span>停止实时预览</button>
+      <button class="ctl-btn" data-cmd="sync_start"><span class="ctl-ic"><i data-icon="refresh"></i></span>开启媒体同步</button>
+      <button class="ctl-btn danger" data-cmd="sync_stop"><span class="ctl-ic"><i data-icon="x"></i></span>结束媒体同步</button>
+    </div>
+    <div class="sheet-section">VOICE · 语音唤醒</div>
+    <div class="control-list">
+      <button class="ctl-btn success" data-cmd="voice_on"><span class="ctl-ic"><i data-icon="waveform"></i></span>开启语音唤醒</button>
+      <button class="ctl-btn danger" data-cmd="voice_off"><span class="ctl-ic"><i data-icon="mic-off"></i></span>关闭语音唤醒</button>
+    </div>
+    <p class="ai-form form-note" style="margin-top:13px">JERSIX AI 会如实记录每条指令是否写入 GATT、眼镜是否回了空回执 / 错误。实时预览与媒体同步可能切换眼镜热点，使用后请关闭。</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-preview" role="dialog" aria-label="实景预览控制台">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow">LIVE CONSOLE · RTSP</span><h2>实景预览</h2><p>BLE 唤起眼镜热点 → 连接 WPA2 → 探测 8554 → 打开第一视角 RTSP 实况。</p></div><button class="sheet-close" data-close><i data-icon="x"></i></button></div>
+  <div class="sheet-body">
+    <div class="preview-stage">
+      <span class="p-ey">FIRST-PERSON STREAM</span>
+      <div class="preview-orb" id="previewOrb"><i data-icon="play"></i></div>
+      <div><h3 id="previewTitle">把眼镜看到的世界，带到手机上。</h3><p id="previewDesc">连接眼镜后轻触开启。JERSIX AI 会发送官方预览启动帧，连接眼镜热点并探测 RTSP 服务。</p></div>
+    </div>
+    <div class="status-list" style="margin-top:0">
+      <div class="status-row" id="pvCmdRow"><i class="st-bullet"></i><b>预览指令</b><span id="pvCmdText">尚未发送</span></div>
+      <div class="status-row" id="pvHotRow"><i class="st-bullet"></i><b>眼镜热点</b><span id="pvHotText">尚未连接</span></div>
+      <div class="status-row" id="pvVideoRow"><i class="st-bullet"></i><b>视频画面</b><span id="pvVideoText">等待 RTSP 就绪</span></div>
+    </div>
+    <div class="control-list" style="margin-top:11px">
+      <button class="ctl-btn success" id="pvStart"><span class="ctl-ic"><i data-icon="play"></i></span>开启预览</button>
+      <button class="ctl-btn danger" id="pvStop"><span class="ctl-ic"><i data-icon="square"></i></span>停止预览</button>
+    </div>
+    <button class="wide-action hidden" id="pvOpen"><i data-icon="play"></i><span>重新打开实时画面</span><small>RTSP · 8554 / ch0</small></button>
+    <p class="form-note">首次点击会在系统弹窗请求连接眼镜热点，请点「连接」。随后JERSIX AI 探测 192.168.31.1:8554 并用原生播放器打开 rtsp://192.168.31.1:8554/ch0；关闭播放器会自动停止预览并释放热点。</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-ai" role="dialog" aria-label="AI 模型配置">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow">JERSIX CLOUD</span><h2>云端 AI 服务</h2><p>服务和价格由管理后台维护。点击刷新可查看最新配置。</p></div><button class="sheet-close" data-close><i data-icon="x"></i></button></div>
+  <div class="sheet-body">
+    <div class="preset-row" id="presetRow" style="display:none">
+      <button class="preset" data-preset="deepseek">DeepSeek 官网 · 主推默认</button>
+    </div>
+    <div class="ai-form">
+      <label for="aiUrl">服务</label><input id="aiUrl" readonly><label for="aiModel">当前对话模型</label><input id="aiModel" readonly><input type="hidden" id="aiKey">
+      <p class="form-note">模型由管理后台统一维护，连接测试会发起一次对话请求。计费标准见“我的积分与消息”。</p>
+      <div class="form-status" id="aiFormStatus">未配置 · 本地快控仍可用</div>
+      <div class="form-actions">
+        <button class="btn-secondary" id="testAiBtn"><i data-icon="refresh"></i>测试连接</button>
+        <button class="btn-primary" id="saveAiBtn"><i data-icon="check"></i>刷新服务</button>
+      </div>
+    </div>
+    <button class="wide-action" id="ttsTestBtn"><i data-icon="volume"></i><span>系统朗读合成自检</span><small>只合成 WAV · 不外放手机</small></button>
+    <button class="wide-action" id="audioRouteBtn"><i data-icon="glasses"></i><span>眼镜音频通道</span><small id="audioRouteText">检测中…</small></button>
+    <button class="wide-action" id="audioPairBtn"><i data-icon="key"></i><span>配对 / 连接眼镜音频蓝牙</span><small>系统弹窗确认 · 只用眼镜扬声器和麦克风</small></button>
+    <div class="sheet-section">服务状态与价格</div>
+    <div class="kv-card" id="serviceList">正在同步</div>
+    <div class="honesty-note"><i data-icon="shield"></i><p>语音校正、搜索、对话可能分别产生费用。实时同传按每场首次返回译文计费。异步创作在云端收到任务完成结果后结算。</p></div>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-diag" role="dialog" aria-label="BLE 链路诊断">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow">BLE TRUTH CONSOLE</span><h2>链路诊断</h2><p>每一条状态都能追溯到原始帧。TX = 手机发给眼镜，RX = 眼镜通知手机。</p></div><button class="sheet-close" data-close><i data-icon="x"></i></button></div>
+  <div class="sheet-body">
+    <div class="diag-top"><div class="diag-stat"><b id="diagTx">0</b><span>TX frames</span></div><div class="diag-stat"><b id="diagRx">0</b><span>RX frames</span></div><div class="diag-stat"><b id="diagState">idle</b><span>link state</span></div></div>
+    <div class="diag-log" id="diagLog">正在等待事件…</div>
+    <div class="form-actions" style="margin-top:10px"><button class="btn-secondary" id="diagClear"><i data-icon="trash"></i>清空本页日志</button><button class="btn-primary" id="diagRefresh"><i data-icon="refresh"></i>重新查询电量</button></div>
+    <p class="ai-form form-note">已在本机实测：扫描连接、GATT 180A 硬件/固件/System ID、握手、电量查询。已按官方 GlassesLink 修正并发送：拍照、录像启停、录音切换、语音唤醒、预览启停、媒体同步启停——其中相机/音频类是否最终生效，以眼镜回执与产物为准。</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-meeting" role="dialog" aria-label="会议速记">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow">LIVE CAPTURE · OFFLINE ASR</span><h2>会议速记</h2><p>离线中文转写 → 可编辑文字稿 → 发给你配置的模型整理纪要。不会上传录音。</p></div><button class="sheet-close" data-close><i data-icon="x"></i></button></div>
+  <div class="sheet-body">
+    <div class="meeting-box"><div class="meeting-state"><span id="meetingState">准备开始</span><span class="meeting-local">VOSK · 本机</span></div><div id="meetingLive" class="meeting-live"></div><textarea id="meetingTranscript" placeholder="轻触「开始速记」后，会议里的中文会逐段出现在这里；也可以直接键入或粘贴会议记录。" spellcheck="false"></textarea></div>
+    <div class="form-actions"><button class="btn-primary" id="meetingMic"><i data-icon="waveform"></i><span>开始速记</span></button><button class="btn-secondary" id="meetingClear"><i data-icon="trash"></i>清空转写</button></div>
+    <button class="wide-action" id="meetingGenerate"><i data-icon="note"></i><span>用模型生成会议纪要</span><small>摘要 · 决定 · 待办 · 风险</small></button>
+    <p class="form-note meeting-note">真实性说明：这是对手机麦克风的离线逐段转写，不是全双工会议系统，没有说话人分离；模型生成的「决定 / 负责人」可能推断错误，请核对后再使用。</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-sport" role="dialog" aria-label="AI 运动记录">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow">MOTION RECORD · PHONE SENSOR</span><h2>AI 运动记录</h2><p>用这台手机的计步传感器记录步数与时长；不冒充眼镜 IMU 数据。</p></div><button class="sheet-close" data-close><i data-icon="x"></i></button></div>
+  <div class="sheet-body">
+    <div class="sport-kind" id="sportKind"><button data-sportkind="步行" class="on">步行</button><button data-sportkind="跑步">跑步</button><button data-sportkind="骑行">骑行</button></div>
+    <div class="sport-board"><span class="eyebrow" id="sportState">计步传感器检测中…</span><div class="sport-time" id="sportTime">00:00:00</div><div class="sport-stats"><div><b id="sportSteps">0</b><span>步数</span></div><div><b id="sportCadence">0.0</b><span>步/分钟</span></div></div></div>
+    <div class="form-actions"><button class="btn-primary" id="sportToggle"><i data-icon="activity"></i><span>开始记录</span></button><button class="btn-secondary" id="sportDelete"><i data-icon="trash"></i>清空记录</button></div>
+    <p class="form-note">真实来源：Android TYPE_STEP_COUNTER 设备计步器。只记录本次App会话的增量步数与经过时间；不含GPS轨迹、距离、卡路里、心率或双工语音。需要「身体活动」权限用于计步。</p>
+    <div class="settings-title">最近运动 · 本地记录</div>
+    <div id="sportHistory" class="sport-history"></div>
+  </div>
+</section>
+
+<div class="nav-screen" id="navScreen" role="dialog" aria-modal="true" aria-label="高德地图导航">
+  <div id="navMap"></div>
+  <div id="navMapHint" class="nav-map-loading"><span class="nav-map-loading-icon"><i data-icon="compass"></i></span><b>正在载入高德地图…</b><span>在真实地图上搜索、规划并跟随路线</span></div>
+  <div class="nav-top" id="navTop">
+    <div class="nav-topbar">
+      <button class="nav-icon-btn" id="navBackBtn" aria-label="返回"><i data-icon="chevron-left"></i></button>
+      <div class="nav-searchbox">
+        <button class="nav-search-go" id="navSearchBtn" aria-label="搜索地点"><i data-icon="search"></i></button>
+        <input id="navDest" type="search" placeholder="搜索目的地" autocomplete="off" spellcheck="false">
+        <button class="nav-search-clear hidden" id="navClearBtn" aria-label="清空搜索"><i data-icon="x"></i></button>
+      </div>
+    </div>
+    <div class="nav-suggest hidden" id="navSuggest"></div>
+    <div class="nav-modebar" id="navMode">
+      <div class="nav-mode-tabs"><button class="on" data-navmode="driving"><i data-icon="car"></i>驾车</button><button data-navmode="walking"><i data-icon="walk"></i>步行</button></div>
+      <button class="nav-locate" id="navLocateBtn"><i data-icon="locate"></i><span>定位</span></button>
+    </div>
+    <div class="nav-status-chip" id="navStatusChip"><i class="dot"></i><span id="navPosText">正在获取当前位置…</span></div>
+  </div>
+
+  <div class="nav-hud hidden" id="navHud">
+    <div class="nav-turn-icon" id="navHudIcon"><i data-icon="turn-straight"></i></div>
+    <div class="nav-turn-main"><span class="nav-turn-dist" id="navHudDist">—</span><b id="navHudInstr">正在获取路线…</b></div>
+    <div class="nav-hud-stat"><span>剩余</span><strong id="navHudRemain">—</strong><small id="navHudTime">—</small></div>
+  </div>
+  <div class="nav-recenter-wrap"><button class="nav-recenter hidden" id="navRecenterBtn" aria-label="回到我的位置"><i data-icon="locate"></i></button></div>
+
+  <div class="nav-bottom">
+    <div class="nav-plan" id="navPlan">
+      <div class="nav-plan-head"><span class="eyebrow">ROUTE · 高德地图</span><span class="nav-eta" id="navEta"></span></div>
+      <div id="navRoute" class="nav-route-card"><div class="nav-route-empty"><b>想去哪里？</b><span>搜索地点，地图会画出路线</span></div></div>
+      <div class="nav-status" id="navStatus">正在获取当前位置…</div>
+      <button class="nav-primary-btn" id="navStartBtn" disabled><i data-icon="navigation"></i><span>开始导航</span></button>
+    </div>
+    <div class="nav-hud-bottom hidden" id="navHudBottom">
+      <div class="nav-progress-row"><span id="navTrackState">GPS 定位中…</span><span id="navDistanceLeft">—</span></div>
+      <div class="nav-active-actions">
+        <button class="nav-quiet-btn" id="navSpeakBtn"><i data-icon="volume"></i>眼镜播报</button>
+        <button class="nav-quiet-btn" id="navRecenterBtn2"><i data-icon="locate"></i>回到位置</button>
+        <button class="nav-end-btn" id="navEndBtn"><i data-icon="square"></i>结束导航</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="sheet call-sheet" id="sheet-call" role="dialog" aria-label="实时对话">
+  <div class="sheet-handle"></div>
+  <div class="call-frame hidden" id="callFrameBox"><img id="callFrame" alt="眼镜第一视角照片"><span id="callFrameLabel">眼镜第一视角 · 本轮画面</span></div>
+  <div class="call-head"><div><span class="eyebrow">JERSIX AI LIVE · HANDS-FREE</span><h2 id="callTitle">实时语音对话</h2><span class="call-mode" id="callModeLabel">眼镜麦克风 + 眼镜扬声器</span></div><button class="call-hangup" id="callHangup"><i data-icon="x"></i>挂断</button></div>
+  <div class="sheet-body">
+    <div id="callPhotoTools" class="hidden"><button id="callEvery" aria-pressed="false">每问一拍 · 关</button><button id="callSnap">拍一张并识别</button><button id="callInterrupt" disabled>打断</button></div>
+    <div class="call-stage"><div class="call-radar" id="callRadar"><i class="r1"></i><i class="r2"></i><i class="r3"></i><span><i data-icon="waveform"></i></span></div><b id="liveCallStatus">准备开始…</b><p id="callHint">正在准备眼镜音频与离线识别…</p></div>
+    <button class="chat-chip call-chip hidden" id="callResume">继续对话</button>
+    <div class="call-dialogue"><div class="call-line you"><span>你</span><p id="callTranscript">—</p></div><div class="call-line ai"><span>JERSIX AI</span><p id="callReply">我会用 1–3 句口语回答，自动从眼镜扬声器播放。</p></div></div>
+    <p class="form-note" id="callNote">回答播完后自动接听下一句。说“结束对话”或点击挂断即可停止。</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-font" role="dialog" aria-label="字体大小设置">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow">DISPLAY · TEXT SIZE</span><h2>字体大小</h2><p>拖动滑块或选择档位，整个 App 的文字立即变大或变小。</p></div><button class="sheet-close" data-close aria-label="关闭字体设置"><i data-icon="x"></i></button></div>
+  <div class="sheet-body">
+    <div class="font-preview"><span class="eyebrow">PREVIEW · 实时预览</span><b id="fontPreviewTitle">问JERSIX AI，看见更多。</b><p id="fontPreviewBody">这是正文预览：识别、翻译、总结，或者直接唤醒眼镜和我说话。调整后，首页、Agent、导航、设置与通话面板的文字都会一起变化。</p><div class="font-preview-chat"><span>JERSIX AI</span><p>好的，字体大小已调整。</p></div></div>
+    <div class="font-readout"><div><span>当前文字大小</span><b id="fontScaleValue">100%</b></div><span class="font-name" id="fontScaleName">标准</span></div>
+    <input class="font-range" id="fontScaleRange" type="range" min="85" max="130" step="5" value="100" aria-label="字体大小百分比">
+    <div class="font-range-labels"><span>小 · 85%</span><span>标准 · 100%</span><span>特大 · 130%</span></div>
+    <div class="font-presets" id="fontPresets"><button data-fontpct="90">小<small>90%</small></button><button data-fontpct="100" class="on">标准<small>100%</small></button><button data-fontpct="115">大<small>115%</small></button><button data-fontpct="130">特大<small>130%</small></button></div>
+    <div class="form-actions"><button class="btn-secondary" id="fontResetBtn"><i data-icon="refresh"></i>恢复标准</button><button class="btn-primary" data-close id="fontDoneBtn"><i data-icon="check"></i>完成</button></div>
+    <p class="form-note">选择会保存在本机，下次打开仍然有效；默认「标准 100%」。只改变文字大小，不改变眼镜音量，也不改变硬件拍摄/语音。特别大的字号可能导致个别固定高度卡片换行，可随时调回标准。</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-language" role="dialog" aria-label="语言设置">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow">LANGUAGE · REGION</span><h2>语言设置</h2><p>支持 28 个国家和地区的主流语言；可手动选择，也可根据实时网络位置自动切换。</p></div><button class="sheet-close" data-close aria-label="关闭语言设置"><i data-icon="x"></i></button></div>
+  <div class="sheet-body">
+    <div class="lang-auto-card"><div class="lang-auto-main"><span class="eyebrow">AUTO · LIVE LOCATION</span><b id="langAutoStatus">正在检测所在国家…</b><p id="langGeoDetail">根据当前网络出口位置识别国家，自动切换对应语言。</p></div><button id="langDetectBtn"><i data-icon="refresh"></i>重新定位</button></div>
+    <div class="lang-section-head"><b>界面语言</b><span id="langEffective">当前：简体中文</span></div>
+    <div id="languageList" class="language-list"></div>
+    <p class="form-note">自动模式会根据当前网络出口位置识别国家；如果位置不在支持列表，会按系统语言或英语显示。位置识别是近似网络定位，不等同 GPS。语言切换后会立即应用到整个 App，并保存在本机。</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-info" role="dialog" aria-label="说明">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div><span class="eyebrow" id="infoEyebrow">A NOTE FROM JERSIX AI</span><h2 id="infoTitle">说明</h2></div><button class="sheet-close" data-close><i data-icon="x"></i></button></div>
+  <div class="sheet-body"><div class="empty-sheet"><img src="logo-icon.svg" alt=""><p id="infoBody"></p></div><div id="infoExtra"></div></div>
+</section>
+
+<div class="media-viewer hidden" id="mediaViewer" role="dialog" aria-label="媒体查看器">
+  <div class="viewer-top"><div style="min-width:0"><span class="eyebrow" id="viewerKind">GLASSES MEDIA</span><div class="viewer-name" id="viewerName">—</div></div><button class="sheet-close" id="viewerClose" aria-label="关闭查看器"><i data-icon="x"></i></button></div>
+  <div class="viewer-stage" id="viewerStage"></div>
+  <div class="viewer-actions" id="viewerActions"></div>
+  <div class="viewer-confirm hidden" id="viewerConfirm" role="alertdialog" aria-modal="true" aria-labelledby="vcTitle">
+    <div class="vc-card">
+      <span class="eyebrow">CONFIRM · 只删手机副本</span>
+      <b id="vcTitle">删除这份影像？</b>
+      <p id="vcDesc"></p>
+      <div class="vc-actions">
+        <button class="btn-secondary" id="vcCancel">取消</button>
+        <button class="btn-danger" id="vcOk">确认删除</button>
+      </div>
+    </div>
+  </div>
+  <div class="viewer-confirm hidden" id="viewerEdit" role="dialog" aria-modal="true" aria-labelledby="veTitle">
+    <div class="vc-card">
+      <span class="eyebrow">EDIT · 保存为新副本</span>
+      <b id="veTitle">编辑照片</b>
+      <p id="veDesc">旋转或翻转后保存为一份新照片，原照片不会被覆盖。</p>
+      <div class="ve-grid">
+        <button class="btn-secondary" id="veLeft">↺ 左转 90°</button>
+        <button class="btn-secondary" id="veRight">↻ 右转 90°</button>
+        <button class="btn-secondary" id="veFlip">⇋ 水平翻转</button>
+      </div>
+      <div class="vc-actions">
+        <button class="btn-secondary" id="veClose">完成</button>
+      </div>
+    </div>
+  </div>
+  <div class="viewer-meta" id="viewerMeta"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="task-machine.js"></script>
+<script src="i18n.js"></script>
+<script src="capture-controls.js"></script>
+<script src="pages-data.js"></script>
+<script src="pages.js"></script>
+<script src="splash.js"></script>
+<script src="connect.js"></script>
+<script src="pair.js"></script>
+<script src="scan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
