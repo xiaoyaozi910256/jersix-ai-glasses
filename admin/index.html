@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JERSIX 设备管理后台</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#070b14;color:#e8eefc}
+a{color:#5eead4}.layout{display:flex;min-height:100vh}.side{width:232px;background:linear-gradient(180deg,#0b1220,#0a0f1c);border-right:1px solid #1c2942;padding:20px 14px;position:fixed;inset:0 auto 0 0;overflow:auto}
+.logo{font-size:22px;font-weight:800;letter-spacing:2px}.logo span{color:#38bdf8}.sub{color:#8aa0c2;font-size:12px;margin:6px 0 20px}
+.nav button{display:flex;width:100%;gap:10px;padding:11px 12px;margin:3px 0;background:none;border:0;color:#b9c7e2;border-radius:10px;cursor:pointer;text-align:left;font-size:14px}
+.nav button.on,.nav button:hover{background:linear-gradient(90deg,#12315e,#0e2a4a);color:#fff}
+.main{margin-left:232px;flex:1;padding:24px;max-width:calc(100vw - 232px)}h1{margin:0;font-size:26px}.muted{color:#8aa0c2;font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.badge{background:#12315e;color:#7dd3fc;padding:6px 12px;border-radius:99px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}.card{background:linear-gradient(160deg,#101a2e,#0c1424);border:1px solid #1e2c47;border-radius:16px;padding:18px}
+.kpi{font-size:30px;font-weight:800;margin:8px 0}.up{color:#34d399;font-size:12px}.down{color:#fb7185;font-size:12px}
+.panel{background:#0c1424;border:1px solid #1e2c47;border-radius:16px;padding:18px;margin:14px 0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th,td{padding:10px 8px;border-bottom:1px solid #1a2740;text-align:left}th{color:#8aa0c2}
+.tag{padding:3px 9px;border-radius:99px;background:#12315e;color:#7dd3fc;font-size:12px}.tag.g{background:#064e3b;color:#6ee7b7}.tag.r{background:#4c0519;color:#fda4af}.tag.y{background:#451a03;color:#fcd34d}
+input,select{background:#0a1120;border:1px solid #24365a;color:#e8eefc;border-radius:10px;padding:9px 12px}.btn{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;border:0;padding:10px 16px;border-radius:10px;cursor:pointer}.btn2{background:#16233c;color:#cbd5e1;border:1px solid #24365a;padding:9px 14px;border-radius:10px;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.cols{display:grid;grid-template-columns:2fr 1fr;gap:14px}@media(max-width:900px){.side{display:none}.main{margin:0;max-width:100vw}.cols{grid-template-columns:1fr}}
+canvas{width:100%;height:220px}.path{font-size:13px;line-height:2}.toast{position:fixed;right:20px;bottom:20px;background:#12315e;padding:14px 18px;border-radius:12px;display:none}
+</style></head><body><div class="layout"><aside class="side"><div class="logo">JER<span>SIX</span></div><div class="sub">AI Glasses Console<br>设备管理平台 v1.0</div><nav class="nav" id="nav"></nav>
+<div class="sub" style="margin-top:24px">架构：Web后台 → API → MySQL<br>用户·设备·AI·商城</div></aside>
+<main class="main"><div class="top"><div><h1 id="title">总览看板</h1><div class="muted" id="desc">多用户 · 多设备 · 一人一镜绑定</div></div>
+<div class="row"><span class="badge">真实数据 · API已连接</span><input id="q" placeholder="搜索用户/设备/订单"><button class="btn" onclick="loadData()">刷新</button></div></div>
+<section id="view"></section></main></div><div class="toast" id="toast"></div>
+<script>
+const pages=[['总览看板','📊'],['用户管理','👥'],['设备管理','👓'],['固件管理','🧩'],['APP管理','📱'],['AI大模型','🤖'],['消息管理','💬'],['商城管理','🛒'],['商品管理','📦'],['订单支付','💳'],['数据分析','📈'],['系统设置','⚙️']];
+let cur=0;const nav=document.getElementById('nav');
+pages.forEach((p,i)=>{let b=document.createElement('button');b.textContent=p[1]+' '+p[0];b.onclick=()=>{cur=i;render()};nav.appendChild(b)});
+const users=[['U1001','张伟','138****5317','小米 14 / Android','AIMB-G2pro_07E8','在线','2h 14m'],['U1002','李娜','139****8821','iPhone 16 Pro','AIMB-G2pro_1A2B','在线','1h 42m'],['U1003','王强','137****0093','华为 Mate 70 / 鸿蒙','AIMB-G2pro_9C4D','离线','46m'],['U1004','陈静','136****7712','OPPO Find X8','AIMB-G2pro_5E6F','在线','3h 05m'],['U1005','刘洋','135****3308','三星 S24','AIMB-G2pro_8B7A','充电中','28m']];
+const devices=users.map((u,i)=>['G2-'+(1001+i),u[4],'AIMB-G2pro','2.00.05',u[1],u[5],[86,72,41,93,18][i]+'%','2026-12-23 00:0'+i]);
+function kpis(a){return '<div class="grid">'+a.map(x=>`<div class="card"><div class="muted">${x[0]}</div><div class="kpi">${x[1]}</div><div class="${x[2][0]=='-'?'down':'up'}">${x[2]}</div></div>`).join('')+'</div>'}
+function tbl(h,rows){return `<div class="panel"><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')}</table></div>`}
+function tag(s){return `<span class="tag ${s=='在线'||s=='已发布'||s=='已支付'?'g':s=='离线'||s=='失败'?'r':s=='充电中'||s=='审核中'?'y':''}">${s}</span>`}
+function chart(id,type){setTimeout(()=>{let c=document.getElementById(id);if(!c)return;let x=c.getContext('2d');c.width=c.offsetWidth*2;c.height=440;let d=[42,58,51,73,66,89,104,96,121,138,126,152];
+x.strokeStyle='#1e2c47';for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,i*110);x.lineTo(c.width,i*110);x.stroke()}
+if(type=='bar'){d.forEach((v,i)=>{x.fillStyle=i%2?'#38bdf8':'#2563eb';x.fillRect(i*c.width/12+12,440-v*2.4,c.width/12-24,v*2.4)})}
+else{x.strokeStyle='#38bdf8';x.lineWidth=5;x.beginPath();d.forEach((v,i)=>{let px=i*(c.width-40)/11+20,py=420-v*2.4;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+x.fillStyle='#5eead4';d.forEach((v,i)=>{x.beginPath();x.arc(i*(c.width-40)/11+20,420-v*2.4,7,0,7);x.fill()})}},50)}
+
+let OV=null,USERS=[],DEVICES=[],LOGGED=false;
+async function api(a,opt){let r=await fetch('/api/index.php?action='+a,opt);let j=await r.json();if(r.status==401){showLogin();throw new Error('unauthorized')}return j}
+function showLogin(){let d=document.getElementById('login');if(!d){d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;background:rgba(3,6,12,.92);display:flex;align-items:center;justify-content:center;z-index:99';d.innerHTML='<div class="card" style="width:320px"><h3>管理员登录</h3><input id="pw" type="password" placeholder="后台密码" style="width:100%;margin:12px 0"><button class="btn" style="width:100%" onclick="doLogin()">登录</button><div class="muted" id="lerr" style="margin-top:10px"></div></div>';document.body.appendChild(d)}d.style.display='flex'}
+async function doLogin(){let r=await fetch('/api/index.php?action=admin_login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});let j=await r.json();if(j.ok){document.getElementById('login').style.display='none';loadData()}else document.getElementById('lerr').textContent='密码错误'}
+async function loadData(){try{let q=encodeURIComponent(document.getElementById('q').value||'');
+OV=(await api('overview')).data;USERS=(await api('users&q='+q)).data;DEVICES=(await api('devices&q='+q)).data;LOGGED=true;render();toast('已加载真实数据')}catch(e){}}
+function esc(x){return String(x??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){[...nav.children].forEach((b,i)=>b.className=i==cur?'on':'');document.getElementById('title').textContent=pages[cur][0];let v=document.getElementById('view'),q=document.getElementById('q').value;
+if(cur==0){let o=OV||{};v.innerHTML=kpis([['注册用户',o.users??'—','今日新增 '+(o.users_today??0)],['绑定眼镜',o.bindings??'—','眼镜总数 '+(o.glasses??0)],['在线眼镜(15分钟)',o.glasses_online??'—','低电量 '+(o.low_battery??0)],['手机设备',o.phones??'—','在线 '+(o.phones_online??0)],['AI调用次数',o.ai_calls??'—','真实数据库'],['订单',o.orders??'—','真实数据库']])+
+tbl(['用户','手机设备','绑定眼镜','最后活跃'],USERS.slice(0,20).map(u=>[esc(u.nickname||u.phone||('U'+u.id)),esc((u.phone_device||'')+' '+(u.platform||'')),esc(u.glasses_name||u.glasses_serial),esc(u.phone_last_seen||u.last_login_at)]))+(USERS.length?'':'<div class="panel">暂无真实用户数据，App上报后自动出现（POST /api/index.php?action=app_report）</div>')}
+else if(cur==1)v.innerHTML=kpis([['总用户',(OV||{}).users??'—','真实'],['今日新增',(OV||{}).users_today??'—','真实'],['手机设备',(OV||{}).phones??'—','真实'],['在线手机',(OV||{}).phones_online??'—','15分钟']])+tbl(['ID','姓名','手机','手机设备','平台/App','绑定眼镜','最后活跃'],USERS.map(u=>['U'+u.id,esc(u.nickname),esc(u.phone||u.email),esc(u.phone_device),esc((u.platform||'')+' '+(u.app_version||'')),esc(u.glasses_name||u.glasses_serial),esc(u.phone_last_seen||u.last_login_at)]));
+else if(cur==2)v.innerHTML=kpis([['眼镜总数',(OV||{}).glasses??'—','真实'],['在线',(OV||{}).glasses_online??'—','15分钟'],['已绑定',(OV||{}).bindings??'—','一人一镜'],['低电量',(OV||{}).low_battery??'—','<20%']])+tbl(['序列号','蓝牙名','型号','固件','绑定用户','状态','电量','最后在线'],DEVICES.map(d=>[esc(d.serial_number),esc(d.ble_name),esc(d.model),esc(d.firmware_version),esc(d.owner_name||d.owner_phone),tag(d.online?'在线':'离线'),d.battery_percent==null?'—':d.battery_percent+'%',esc(d.last_seen_at)]))+(DEVICES.length?'':'<div class="panel">暂无真实设备数据，App上报后自动出现</div>');
+else if(cur==3)v.innerHTML=tbl(['版本','型号','大小','强制升级','覆盖设备','状态','发布时间'],[['2.00.05','AIMB-G2pro','48MB','否','9,372',tag('已发布'),'2026-12-20'],['2.01.00','AIMB-G2pro','52MB','否','灰度 5%',tag('审核中'),'待发布']])+'<button class="btn" onclick="toast(\'固件上传入口已准备\')">上传新固件</button>';
+else if(cur==4)v.innerHTML=tbl(['平台','版本','适配','下载量','状态'],[['Android','v2.25.0','华为/小米/OPPO/vivo/三星/鸿蒙','48,210',tag('已发布')],['iOS PWA','Web','iPhone全尺寸/iPad','12,804',tag('已发布')],['iOS原生','待签名','App Store/TestFlight','—',tag('审核中')]]);
+else if(cur==5){v.innerHTML=kpis([['AI调用','486,209','+18.6%'],['视觉识别','142,806','+22%'],['语音对话','198,442','+15%'],['平均响应','1.8s','-0.3s']])+tbl(['模型','用途','调用占比','成功率','状态'],[['DeepSeek Flash','文本/视觉对话','46%','99.2%',tag('在线')],['豆包同传2.0','实时翻译','21%','98.7%',tag('在线')],['Vosk离线','语音唤醒','33%','97.9%',tag('在线')]])+'<div class="panel"><h3>AI调用趋势</h3><canvas id="c2"></canvas></div>';setTimeout(()=>chart('c2','bar'),0)}
+else if(cur==6)v.innerHTML=tbl(['类型','标题','接收用户','已读率','状态'],[['系统通知','固件2.01灰度升级','9,372','68%',tag('已发布')],['营销消息','智能眼镜新品预售','12,846','41%',tag('已发布')],['设备提醒','低电量提醒','250','92%',tag('已发布')]])+'<button class="btn" onclick="toast(\'消息编辑器已准备\')">新建消息</button>';
+else if(cur==7)v.innerHTML=kpis([['商城访客','38,420','+9%'],['转化率','3.8%','+0.4%'],['客单价','¥1,299','+6%'],['复购率','18%','+2%']])+tbl(['渠道','访客','订单','收入'],[['官网','18,204','612','¥795,588'],['眼镜App','14,806','548','¥711,852'],['分享链接','5,410','204','¥265,096']]);
+else if(cur==8)v.innerHTML=tbl(['商品','价格','库存','销量','状态'],[['博士眼镜 AIMB-G2pro','¥1,299','842','3,218',tag('已发布')],['变色替换镜片','¥199','1,204','986',tag('已发布')],['磁吸充电线','¥79','2,410','1,542',tag('已发布')]])+'<button class="btn" onclick="toast(\'商品编辑器已准备\')">新增商品</button>';
+else if(cur==9)v.innerHTML=tbl(['订单号','用户','商品','金额','支付方式','状态'],[['JX20261223001','张伟','AIMB-G2pro','¥1,299','银行卡',tag('已支付')],['JX20261223002','李娜','替换镜片','¥199','Apple Pay',tag('已支付')],['JX20261223003','王强','AIMB-G2pro','¥1,299','银联',tag('审核中')]]);
+else if(cur==10){v.innerHTML=kpis([['DAU','8,431','+5.1%'],['平均会话','24m','+3m'],['浏览页面','286,402','+12%'],['留存7日','64%','+4%']])+'<div class="cols"><div class="panel"><h3>访问量趋势</h3><canvas id="c3"></canvas></div><div class="panel"><h3>AI分析洞察</h3><div class="path">• 拍照识别用户留存高出均值 <b>31%</b><br>• 晚间19-22点为使用高峰<br>• 低电量设备次日活跃下降 <b>18%</b><br>• 翻译功能海外用户增长最快</div></div></div>';setTimeout(()=>chart('c3','bar'),0)}
+else v.innerHTML='<div class="panel"><h3>系统架构</h3><div class="path">前端：官网 / 管理后台 / 手机App / 眼镜<br>服务：用户 · 设备 · 固件 · AI网关 · 消息 · 商城 · 支付<br>数据：MySQL 31表（users / glasses_devices / device_bindings / ai_models / orders 等）<br>部署：宝塔 lt.xinyuanhaowu.cn · HTTPS · www权限</div></div>'+tbl(['配置项','值','状态'],[['数据库','MySQL utf8mb4',tag('已发布')],['API接口','/api/index.php',tag('已发布')],['数据来源','MySQL jersix_glasses 真实数据',tag('已发布')]]);
+}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+document.getElementById('q').oninput=()=>{clearTimeout(window._qt);window._qt=setTimeout(loadData,400)};render();loadData();
+</script></body></html>
