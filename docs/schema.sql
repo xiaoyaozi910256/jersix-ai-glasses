@@ -1,5 +1,5 @@
 -- JERSIX AI Glasses Platform Database
--- Site: lt.xinyuanhaowu.cn | MySQL 5.7+/8.0 utf8mb4
+-- Site: example.com | MySQL 5.7+/8.0 utf8mb4
 -- Domains: mobile users, AI models/agents, glasses devices, media/vision, commerce, ops
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS=0;

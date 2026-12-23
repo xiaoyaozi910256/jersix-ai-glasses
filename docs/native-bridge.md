@@ -1,9 +1,11 @@
 # Native 桥接清单
 
-WebView 前端通过 `window.Native` 调用原生壳方法（实现见 `app/android/MainActivity.java`）。浏览器直接打开前端时这些方法不存在，相关功能降级/不可用。
+WebView 前端通过 `window.Native` 调用原生壳方法（多数实现见 `app/android/MainActivity.java`）。浏览器直接打开前端时这些方法不存在，相关功能降级/不可用。
+
+> 审计核对：前端共调用 72 个 `Native.*`，`MainActivity.java` 有 73 个 `@JavascriptInterface`；下列 11 个前端调用的方法**壳未含**，前端已守卫（`Native && Native.xxx` 判断，缺失时静默降级，不崩溃）：`account`、`cancelAnswer`、`cloudDeviceUuid`、`cloudGet`、`cloudSet`、`listenHands`、`listenHandsCloud`、`openWebSource`、`speakLive`、`voiceAction`、`voiceOptions`。清单中已逐个标注。
 
 ```
-Native.account
+Native.account  # 壳未含，前端已守卫（缺失时静默降级）
 Native.aiChat
 Native.amapGet
 Native.amapLocate
@@ -13,19 +15,19 @@ Native.amapWebConfig
 Native.audioRoute
 Native.battery
 Native.btBond
-Native.cancelAnswer
+Native.cancelAnswer  # 壳未含，前端已守卫（缺失时静默降级）
 Native.classifyIntent
-Native.cloudDeviceUuid
-Native.cloudGet
-Native.cloudSet
+Native.cloudDeviceUuid  # 壳未含，前端已守卫（缺失时静默降级）
+Native.cloudGet  # 壳未含，前端已守卫（缺失时静默降级）
+Native.cloudSet  # 壳未含，前端已守卫（缺失时静默降级）
 Native.cmd
 Native.deleteMedia
 Native.detectCountry
 Native.disconnect
 Native.editImage
 Native.intentReady
-Native.listenHands
-Native.listenHandsCloud
+Native.listenHands  # 壳未含，前端已守卫（缺失时静默降级）
+Native.listenHandsCloud  # 壳未含，前端已守卫（缺失时静默降级）
 Native.mediaDataUrl
 Native.mediaDurationMs
 Native.mediaList
@@ -33,7 +35,7 @@ Native.networkReady
 Native.openMedia
 Native.openPlayer
 Native.openPreviewWaiting
-Native.openWebSource
+Native.openWebSource  # 壳未含，前端已守卫（缺失时静默降级）
 Native.perms
 Native.playMediaInApp
 Native.previewWaitingError
@@ -46,7 +48,7 @@ Native.setCaptureKeys
 Native.setImmersive
 Native.setOrientation
 Native.speak
-Native.speakLive
+Native.speakLive  # 壳未含，前端已守卫（缺失时静默降级）
 Native.sportStatus
 Native.startSport
 Native.startVoice
@@ -58,8 +60,8 @@ Native.trimMedia
 Native.ttsSelfTest
 Native.version
 Native.vibrate
-Native.voiceAction
-Native.voiceOptions
+Native.voiceAction  # 壳未含，前端已守卫（缺失时静默降级）
+Native.voiceOptions  # 壳未含，前端已守卫（缺失时静默降级）
 Native.webSearch
 Native.wifiAlbum
 Native.wifiClose
