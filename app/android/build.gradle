@@ -1,0 +1,48 @@
+// JERSIX Android 原生壳依赖模板（非完整可构建工程）
+// 说明：本仓库不含第三方 libs/、jniLibs/、res/、assets 模型与 keystore，
+// 也未包含 MainActivity 引用的全部同包类（如 AmapClient、AgoraCall、
+// AmapConfig、PreviewPlayerActivity 等）。补齐这些自备文件并按实际
+// libs 版本核对下方坐标后，才能尝试构建；切勿把真实密钥/keystore 提交到仓库。
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}
+
+android {
+    namespace 'ai.aurora.lens'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'ai.aurora.lens'
+        minSdk 26
+        targetSdk 34
+        versionCode 111
+        versionName '2.27.1'
+        // 高德 / Agora 等 Key 必须由部署者自备，通过 local.properties 或
+        // 环境变量注入，禁止硬编码提交。示例占位：
+        // buildConfigField 'String', 'AMAP_WEB_KEY', '"' + (project.findProperty('AMAP_WEB_KEY') ?: '') + '"'
+    }
+
+    // 签名：自备 keystore，放仓库外并通过环境变量引用（占位，未启用）
+    // signingConfigs { release { storeFile file(System.getenv('KEYSTORE_PATH') ?: 'missing.keystore') } }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // 以下为依赖线索/示例坐标，版本须与自备 libs/jniLibs 实际版本核对，
+    // 未经核对不保证可直接解析或与现有 Java 源码 API 兼容。详见 DEPENDENCIES.md。
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'                 // OkHttp（网络）
+    implementation 'io.github.jaredmdobson:concentus:1.0.1'             // Concentus Opus 解码（示例版本）
+    implementation 'com.alphacephei:vosk-android:0.3.47'                // Vosk 离线语音（示例版本；模型 vosk-model-small-cn-0.22 需自备）
+    implementation 'io.agora.rtc:full-sdk:4.2.0'                        // Agora RTC（示例版本；App ID/Token 自备）
+    implementation 'com.amap.api:3dmap:10.0.600'                        // 高德地图 3D（示例版本；Key 自备）
+    implementation 'com.amap.api:search:9.7.4'                          // 高德搜索（示例版本）
+    implementation 'com.amap.api:location:6.4.5'                        // 高德定位（示例版本）
+    implementation 'org.videolan.android:libvlc-all:3.6.4'              // VLC / LibVLC 播放（示例版本；jniLibs 需自备核对）
+
+    // 自备本地依赖（仓库不含）：取消注释前先放入对应目录并核对版权/版本
+    // implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+}
