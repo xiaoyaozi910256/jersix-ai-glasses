@@ -1,47 +1,83 @@
-// 资源引用 + 缺失桥接守卫 + 版本一致性检查（npm test / CI 共用）
+// 动态对账检查（npm test / CI）：资源、Native 桥接、版本、安全扫描。
+// 任一文件读取/解析失败都判失败（不像 grep 管道可能误判通过）。
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 let fail = 0;
 const err = m => { console.error('FAIL', m); fail++; };
+function read(p){ try { return fs.readFileSync(path.join(root,p),'utf8'); } catch(e){ err(`read ${p}: ${e.message}`); return ''; } }
+function walk(dir, exts){ const out=[]; for(const e of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){
+  const rel=dir+'/'+e.name; if(e.isDirectory()) out.push(...walk(rel,exts));
+  else if(exts.some(x=>e.name.endsWith(x))) out.push(rel);} return out; }
 
-// 1) app/assets 本地资源引用必须存在（防 logo-mark.svg/favicon.ico 类 404）
-const assets = path.join(root, 'app/assets');
-for (const f of fs.readdirSync(assets).filter(f => /\.(html|js|css)$/.test(f))) {
-  const text = fs.readFileSync(path.join(assets, f), 'utf8');
-  const refs = new Set();
+// 1) 资源引用：src/href/url() + JS 字符串字面量（含变量拼接的尾段）
+const assets = path.join(root,'app/assets');
+const assetFiles = new Set(fs.readdirSync(assets));
+for (const f of walk('app/assets',['.html','.js','.css'])) {
+  const text = read(f); const refs = new Set();
   for (const m of text.matchAll(/(?:src|href)\s*=\s*\\?["']([^"'\\]+)\\?["']/g)) refs.add(m[1]);
-  for (const m of text.matchAll(/url\(([^)]+)\)/g)) refs.add(m[1].replace(/["']/g, ''));
+  for (const m of text.matchAll(/url\(([^)]+)\)/g)) refs.add(m[1].replace(/["']/g,''));
+  // 拼接引用如 'logo-' + x + '.svg' / `img/${n}.png`：取字面量尾段校验扩展名文件存在性线索
+  for (const m of text.matchAll(/["'`]([A-Za-z0-9_.\/-]+\.(?:svg|png|ico|css|js|html|jpg|jpeg|webp))["'`]/g)) refs.add(m[1]);
   for (const r of refs) {
-    if (/^(https?:|data:|#|mailto:|\/\/)/.test(r) || r.includes('${') || r.includes('+')) continue;
-    const clean = r.split(/[?#]/)[0];
-    if (!clean || !/\.[a-z0-9]+$/i.test(clean)) continue;
-    if (!fs.existsSync(path.join(assets, clean))) err(`missing resource ${clean} referenced by app/assets/${f}`);
+    if (/^(https?:|data:|#|mailto:|\/\/)/.test(r)) continue;
+    const clean = r.split(/[?#]/)[0].replace(/^\.\//,'');
+    if (!clean || clean.includes('${')) continue;
+    const base = path.basename(clean);
+    if (!assetFiles.has(base) && !fs.existsSync(path.join(assets,clean)))
+      err(`missing resource ${clean} referenced by ${f}`);
   }
 }
 
-// 2) 壳未含的 11 个 Native 方法：每个调用点必须有守卫
-const missing = ['account','cancelAnswer','cloudDeviceUuid','cloudGet','cloudSet','listenHands','listenHandsCloud','openWebSource','speakLive','voiceAction','voiceOptions'];
-const lines = fs.readFileSync(path.join(assets, 'app.js'), 'utf8').split('\n');
-lines.forEach((line, i) => {
-  for (const m of missing) {
-    if (!new RegExp(`Native\\.${m}\\s*\\(`).test(line)) continue;
-    const ctx = lines.slice(Math.max(0, i - 3), i + 1).join('\n');
-    const guarded = new RegExp(`Native\\s*&&\\s*Native\\.${m}|!Native\\s*\\|\\|\\s*!Native\\.${m}|typeof\\s+Native\\.${m}`).test(ctx);
-    if (!guarded) err(`unguarded Native.${m} call at app.js:${i + 1}: ${line.trim().slice(0, 100)}`);
-  }
-});
+// 2) Native 动态对账：Java @JavascriptInterface 集合 vs 前端 Native.* 调用集合
+const java = read('app/android/MainActivity.java');
+const javaMethods = new Set([...java.matchAll(/@JavascriptInterface\s+public\s+[\w<>\[\]]+\s+(\w+)\s*\(/g)].map(m=>m[1]));
+if (javaMethods.size < 50) err(`java bridge parse suspicious: ${javaMethods.size}`);
+const called = new Map();
+for (const f of walk('app/assets',['.js','.html'])) {
+  const lines = read(f).split('\n');
+  lines.forEach((line,i)=>{
+    for (const m of line.matchAll(/\bNative\.(\w+)\s*\(/g)) {
+      if (!called.has(m[1])) called.set(m[1],[]);
+      called.get(m[1]).push({f,line:i+1,text:line,ctx:lines.slice(Math.max(0,i-3),i+1).join('\n')});
+    }});
+}
+const missing = [...called.keys()].filter(m=>!javaMethods.has(m)).sort();
+console.log('Native called', called.size, 'java', javaMethods.size, 'missing(guarded required)', missing.join(',')||'none');
+for (const m of missing) for (const c of called.get(m)) {
+  const guarded = new RegExp(`Native\\s*&&\\s*Native\\.${m}|!Native\\s*\\|\\|\\s*!Native\\.${m}|typeof\\s+Native\\.${m}|Native\\.${m}\\s*&&`).test(c.ctx);
+  if (!guarded) err(`unguarded Native.${m} at ${c.f}:${c.line}: ${c.text.trim().slice(0,100)}`);
+}
 
-// 3) 版本一致：package.json = Manifest = build.gradle
-const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-const manifest = fs.readFileSync(path.join(root, 'app/android/AndroidManifest.xml'), 'utf8');
-const gradle = fs.readFileSync(path.join(root, 'app/android/build.gradle'), 'utf8');
-const mv = (manifest.match(/versionName="([^"]+)"/) || [])[1];
-const mc = (manifest.match(/versionCode="([^"]+)"/) || [])[1];
-const gv = (gradle.match(/versionName\s+'([^']+)'/) || [])[1];
-const gc = (gradle.match(/versionCode\s+(\d+)/) || [])[1];
-if (!(pkg.version === mv && mv === gv)) err(`versionName mismatch pkg=${pkg.version} manifest=${mv} gradle=${gv}`);
-if (mc !== gc) err(`versionCode mismatch manifest=${mc} gradle=${gc}`);
-if (/apply false/.test(gradle) && /android\s*\{/.test(gradle)) err('build.gradle plugin apply false but android{} used');
+// 3) 版本一致 + AGP8 Manifest 无 package + 权限/明文/WebView 收紧
+const pkg = JSON.parse(read('package.json')||'{}');
+const manifest = read('app/android/AndroidManifest.xml');
+const gradle = read('app/android/build.gradle');
+const gv=(gradle.match(/versionName\s+'([^']+)'/)||[])[1], gc=(gradle.match(/versionCode\s+(\d+)/)||[])[1];
+if (pkg.version!==gv) err(`versionName mismatch pkg=${pkg.version} gradle=${gv}`);
+if (!gc) err('gradle versionCode missing');
+if (/package\s*=/.test(manifest)) err('AndroidManifest package= conflicts with AGP8 namespace');
+if (!/namespace\s+'ai\.aurora\.lens'/.test(gradle)) err('gradle namespace missing');
+for (const p of ['READ_SMS','RECEIVE_SMS','READ_PHONE_STATE','ANSWER_PHONE_CALLS','READ_CONTACTS'])
+  if (manifest.includes(p)) err(`sensitive permission still present ${p}`);
+if (/usesCleartextTraffic="true"/.test(manifest)) err('usesCleartextTraffic true');
+if (/setAllowUniversalAccessFromFileURLs\(true\)|setAllowFileAccessFromFileURLs\(true\)/.test(java)) err('WebView file URL access not tightened');
+if (/apply false/.test(gradle)&&/android\s*\{/.test(gradle)) err('gradle apply false with android{}');
 
-if (fail) { console.error(`CHECK_FAILED ${fail}`); process.exit(1); }
-console.log('RESOURCES_OK GUARDS_OK VERSION_OK');
+// 4) 安全扫描：app/admin/api/docs/README/scripts 全扫（读失败即失败）
+// Specific identifiers (real domain / device MAC fragments) must not be
+// committed to this public repo; pass them locally via CHECK_DENYLIST=a,b.
+const secretRe = /sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}/;
+const denyList = (process.env.CHECK_DENYLIST || '').split(',').map(s => s.trim()).filter(Boolean);
+for (const f of [...walk('app',['.js','.html','.css','.java','.xml','.gradle','.md']),
+                 ...walk('admin',['.html']), ...walk('api',['.php']),
+                 ...walk('docs',['.md','.sql']), ...walk('scripts',['.js']), 'README.md','package.json']) {
+  const t=read(f); if (secretRe.test(t) || denyList.some(s => t.includes(s))) err(`secret/domain pattern in ${f}`);
+}
+// API 安全不变量
+const api=read('api/index.php');
+if (!/loginRate/.test(api)||/login_fails/.test(api)) err('admin login rate limit must be server-side store');
+if (!/app_require_hmac/.test(api)) err('HMAC default-required missing');
+if (!/invalid_phone|invalid_email/.test(api)) err('app_report contact validation missing');
+
+if (fail){ console.error(`CHECK_FAILED ${fail}`); process.exit(1); }
+console.log('RESOURCES_OK BRIDGE_OK VERSION_OK SECURITY_OK');
