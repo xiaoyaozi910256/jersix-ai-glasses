@@ -24,7 +24,7 @@
 │   ├── index.html / app.js / pages.js / style.css
 │   ├── task-machine.js / i18n.js / capture-controls.js / pages-data.js
 │   ├── splash.js / connect.js / pair.js / scan.js / logo-icon.svg
-├── app/android/       # 原生壳 MainActivity.java + AndroidManifest.xml（第三方 libs/jniLibs/res/keystore 不含，不能单独构建发布 APK）
+├── app/android/       # 原生壳 MainActivity.java + AndroidManifest.xml + build.gradle/DEPENDENCIES.md 依赖模板（第三方 libs/jniLibs/res/keystore 不含，不能单独构建发布 APK）
 ├── admin/
 │   └── index.html     # 设备管理后台（单页）
 ├── api/
