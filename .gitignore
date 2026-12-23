@@ -1,0 +1,16 @@
+*.apk
+
+*.aab
+
+*.keystore
+
+*.jks
+.env
+
+*credentials*
+
+*secret*
+
+node_modules/
+
+build/
