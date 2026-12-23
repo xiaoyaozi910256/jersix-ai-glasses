@@ -8,6 +8,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - name: JS syntax + resource/guard/version checks + secret scan
-        run: npm test
+        run: npm test # includes scripts/smoke.js startup smoke
       - name: PHP syntax
         run: php -l api/index.php && php -l api/config.example.php
