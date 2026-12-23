@@ -378,7 +378,7 @@
   // 商业化数据同步：实时上报到管理后台（静默、失败重试、不打扰用户）
   // 密钥占位符由部署环节替换为真实值；占位符未替换时不上报，避免无效请求。
   // ------------------------------------------------------------------
-  const JERSIX_API = 'https://lt.xinyuanhaowu.cn/api/index.php?action=app_report';
+  const JERSIX_API = 'https://example.com/api/index.php?action=app_report';
   const JERSIX_APP_KEY = 'YOUR_KEY_HERE';
   const JERSIX_APP_VERSION = '2.27.1';
   let cloudLastPayload = '';
