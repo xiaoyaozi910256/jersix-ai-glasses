@@ -380,7 +380,68 @@
   // ------------------------------------------------------------------
   const JERSIX_API = 'https://example.com/api/index.php?action=app_report';
   const JERSIX_APP_KEY = 'YOUR_KEY_HERE';
+  // 与服务器 api-config.php 的 app_hmac_secret 填同一个随机长串（部署时注入，勿提交真实值）。
+  // 签名规范见 docs/hmac-signing.md：X-Signature = HMAC-SHA256(secret, X-Timestamp + '.' + 原始请求体) 的小写 hex。
+  const JERSIX_HMAC_SECRET = 'YOUR_HMAC_SECRET_HERE';
   const JERSIX_APP_VERSION = '2.27.1';
+  let cloudConfigWarned = false;
+
+  /*HMAC-BEGIN*/
+  // 纯 JS SHA-256/HMAC（WebView file:// 下 crypto.subtle 常不可用，故不用 WebCrypto）。
+  function jersixUtf8Bytes(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+    var utf8 = unescape(encodeURIComponent(str)), out = new Uint8Array(utf8.length);
+    for (var i = 0; i < utf8.length; i++) out[i] = utf8.charCodeAt(i);
+    return out;
+  }
+  function jersixSha256Bytes(bytes) {
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var len = bytes.length, total = (((len + 9 + 63) >> 6) << 6), msg = new Uint8Array(total);
+    msg.set(bytes); msg[len] = 0x80;
+    var dv = new DataView(msg.buffer);
+    dv.setUint32(total - 4, (len << 3) >>> 0); dv.setUint32(total - 8, Math.floor(len / 0x20000000));
+    var w = new Uint32Array(64);
+    function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    for (var off = 0; off < total; off += 64) {
+      var i, t;
+      for (i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (i = 16; i < 64; i++) {
+        var s0 = rotr(w[i-15],7) ^ rotr(w[i-15],18) ^ (w[i-15] >>> 3);
+        var s1 = rotr(w[i-2],17) ^ rotr(w[i-2],19) ^ (w[i-2] >>> 10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+      }
+      var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        var S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+      }
+      H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+      H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+    }
+    var out = new Uint8Array(32), odv = new DataView(out.buffer);
+    for (var j = 0; j < 8; j++) odv.setUint32(j * 4, H[j] >>> 0);
+    return out;
+  }
+  function jersixHmacSha256Hex(secret, message) {
+    var key = jersixUtf8Bytes(String(secret));
+    if (key.length > 64) key = jersixSha256Bytes(key);
+    var ipad = new Uint8Array(64), opad = new Uint8Array(64), i;
+    for (i = 0; i < 64; i++) { var kb = i < key.length ? key[i] : 0; ipad[i] = kb ^ 0x36; opad[i] = kb ^ 0x5c; }
+    var msgBytes = jersixUtf8Bytes(String(message));
+    var inner = new Uint8Array(64 + msgBytes.length); inner.set(ipad); inner.set(msgBytes, 64);
+    var innerHash = jersixSha256Bytes(inner);
+    var outer = new Uint8Array(64 + 32); outer.set(opad); outer.set(innerHash, 64);
+    var digest = jersixSha256Bytes(outer), hex = '';
+    for (i = 0; i < digest.length; i++) hex += ('0' + digest[i].toString(16)).slice(-2);
+    return hex;
+  }
+  /*HMAC-END*/
   let cloudLastPayload = '';
   let cloudLastSentAt = 0;
   let cloudInFlight = false;
@@ -469,7 +530,14 @@
   }
   function syncToCloud(reason, attempt) {
     try {
-      if (!JERSIX_APP_KEY || JERSIX_APP_KEY === 'YOUR_KEY_HERE' || JERSIX_APP_KEY === '__JERSIX_APP_KEY__') return;
+      if (!JERSIX_APP_KEY || JERSIX_APP_KEY === 'YOUR_KEY_HERE' || JERSIX_APP_KEY === '__JERSIX_APP_KEY__' ||
+          !JERSIX_HMAC_SECRET || JERSIX_HMAC_SECRET === 'YOUR_HMAC_SECRET_HERE' || JERSIX_HMAC_SECRET === '__JERSIX_HMAC_SECRET__') {
+        // 服务端默认强制 HMAC：任一占位未替换都不上报，避免 401/503 无效请求。
+        if (!cloudConfigWarned) { cloudConfigWarned = true;
+          try { console.warn('[JERSIX] 后台同步未配置：请部署时注入 JERSIX_APP_KEY 与 JERSIX_HMAC_SECRET（与服务器 app_hmac_secret 一致），见 docs/hmac-signing.md'); } catch (e) { }
+          try { addDiag('err', '后台同步未配置 App Key/HMAC Secret，已跳过上报'); } catch (e) { } }
+        return;
+      }
       if (cloudInFlight) return;
       const send = function () {
         const payload = buildCloudPayload();
@@ -480,9 +548,12 @@
         cloudInFlight = true;
         const ctrl = (window.AbortController) ? new AbortController() : null;
         const timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 8000) : null;
+        const ts = Math.floor(Date.now() / 1000);
+        const signature = jersixHmacSha256Hex(JERSIX_HMAC_SECRET, ts + '.' + body);
         fetch(JERSIX_API, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-App-Key': JERSIX_APP_KEY },
+          headers: { 'Content-Type': 'application/json', 'X-App-Key': JERSIX_APP_KEY,
+            'X-Timestamp': String(ts), 'X-Signature': signature },
           body: body,
           keepalive: true,
           signal: ctrl ? ctrl.signal : undefined
