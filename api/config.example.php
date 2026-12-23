@@ -13,7 +13,8 @@ return [
     // 共享静态 Key 风险：任一 App 提取到即可伪造上报，必须配合下方 HMAC 并定期轮换：
     // 轮换=生成新 Key/Secret→更新本配置与新版 App→旧版停用后删除旧值；泄漏立即轮换。
     'app_key_hash' => 'replace_with_password_hash_of_app_key',
-    // HMAC 默认强制：secret 必须填随机长串（与 App 内置一致），未填 API 返回 503。
+    // HMAC 默认强制：secret 必须填随机长串（与 App 的 JERSIX_HMAC_SECRET 一致），未填 API 返回 503。
+    // 签名规范与测试向量见 docs/hmac-signing.md（X-Timestamp + '.' + 原始请求体）。
     // 仅迁移期可把 app_require_hmac 设 false，迁移完成务必改回 true。
     'app_require_hmac' => true,
     'app_hmac_secret' => 'replace_with_random_hmac_secret',

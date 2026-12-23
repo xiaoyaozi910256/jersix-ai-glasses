@@ -19,12 +19,13 @@ function db($cfg){ static $pdo=null; if($pdo) return $pdo;
 function needAdmin(){ if(empty($_SESSION['admin'])) out(['ok'=>false,'error'=>'unauthorized'],401); }
 function verifySecret($stored,$plain){ if(!$stored) return false; if(str_starts_with($stored,'$2y$')||str_starts_with($stored,'$argon2')) return password_verify($plain,$stored); return hash_equals($stored,hash('sha256',$plain)); } // legacy sha256 accepted for migration; new configs should use password_hash()
 function needApp($cfg){ $k=$_SERVER['HTTP_X_APP_KEY']??''; if(!$k || !verifySecret($cfg['app_key_hash'],$k)) out(['ok'=>false,'error'=>'bad_app_key'],401);
+  // 签名规范 docs/hmac-signing.md：X-Signature=HMAC-SHA256(secret, X-Timestamp.'.'.原始请求体) 小写hex，窗口300秒。
   // HMAC 默认强制（app_require_hmac 缺省 true）：未配 secret 直接 503，迫使部署者配置；
   // 仅迁移期可显式设 false（共享静态 Key 泄漏即可伪造上报，见 README 轮换说明）。
   $requireHmac=$cfg['app_require_hmac']??true;
   if($requireHmac && (empty($cfg['app_hmac_secret']) || str_starts_with((string)$cfg['app_hmac_secret'],'replace_')))
     out(['ok'=>false,'error'=>'hmac_not_configured'],503);
-  if(!empty($cfg['app_hmac_secret'])){ $ts=(int)($_SERVER['HTTP_X_TIMESTAMP']??0); $sig=$_SERVER['HTTP_X_SIGNATURE']??''; $raw=file_get_contents('php://input')?:'';
+  if($requireHmac && !empty($cfg['app_hmac_secret'])){ $ts=(int)($_SERVER['HTTP_X_TIMESTAMP']??0); $sig=$_SERVER['HTTP_X_SIGNATURE']??''; $raw=file_get_contents('php://input')?:'';
     if(abs(time()-$ts)>300 || !hash_equals(hash_hmac('sha256',$ts.'.'.$raw,$cfg['app_hmac_secret']),$sig)) out(['ok'=>false,'error'=>'bad_signature'],401); } }
 // 服务端登录限流：按 IP+账号存文件（Web 根外 server/），清 cookie 不能绕过。
 function loginRateFile(){ return __DIR__.'/../server/login-attempts.json'; }
