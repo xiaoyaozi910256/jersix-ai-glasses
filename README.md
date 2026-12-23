@@ -1,12 +1,14 @@
-# JERSIX AI 智能眼镜
+# JERSIX AI 智能眼镜 — UI 与后台参考实现（非可构建 App）
 
-开源 AI 智能眼镜配套项目：Android App 前端源码（原生层为 MainActivity 桥接壳 + 17 个同包类脱敏桩（stub，非协议/功能实现），见 app/android/DEPENDENCIES.md）+ 设备管理后台 + PHP/MySQL 后端 API + 数据库设计 + 产品文档。
+> ⚠️ **定位声明：本仓库是 WebView 前端 UI + 设备管理后台 + PHP/MySQL API 的参考实现，不是可直接构建发布的开源眼镜 App。** 蓝牙/热点等核心协议实现未开源（`app/android/` 只有桥接壳 + 17 个无功能桩），第三方 libs/jniLibs/完整 res/keystore 不含，**不能构建发布 APK**，也不能靠补依赖补齐。眼镜连接、AI、同传、通话等条目描述的是前端 UI 与桥接接口，无原生协议实现时不具备实际设备功能。
+
+参考实现构成：Android App 前端源码（原生层为 MainActivity 桥接壳 + 17 个同包类脱敏桩（stub，非协议/功能实现），见 app/android/DEPENDENCIES.md）+ 设备管理后台 + PHP/MySQL 后端 API + 数据库设计 + 产品文档。
 
 ![JERSIX AI 智能眼镜产品图](screenshots/product.png)
 
 > 本仓库以展开的目录形式提供源码（非压缩包），可直接在 GitHub 上逐文件浏览。所有密钥、密码与个人标识已脱敏；APK 安装包、固件、第三方反编译源码与个人/隐私截图不纳入仓库。
 
-## 功能
+## 前端 UI / 参考功能（原生协议为桩，无设备实效）
 
 - **眼镜连接**：BLE 连接眼镜、电量显示、拍照 / 录像 / 录音、Wi-Fi 同步相册到 App 私有相册
 - **AI 视觉**：拍照自动进入 AI 对话识别、AI 视觉识物 / OCR、媒体中心（打开、播放、编辑、选择、删除）
@@ -14,7 +16,7 @@
 - **同传与导航**：豆包同传、28 国家/地区 · 27 语言包翻译、高德全屏地图导航（路线绘制、转向 HUD、眼镜播报）
 - **视频通话**：Agora 视频通话、全屏实景预览（RTSP）
 - **设备管理后台**：总览/用户/设备接真实 API；固件/App/AI/消息/商城/商品/订单/分析/设置为演示数据并明确标注，未接 API
-- **数据同步**：App 数据实时同步后台，一人一镜绑定
+- **数据同步**：上报代码按 HMAC 签名契约同步后台（见 [`docs/hmac-signing.md`](docs/hmac-signing.md)），一人一镜绑定；占位密钥未注入时不上报
 
 ## 仓库结构
 
@@ -31,7 +33,8 @@
 │   ├── index.php          # 后端 API（PHP + MySQL）
 │   └── config.example.php # 配置模板（复制后填自己的值，切勿提交真实密钥）
 ├── docs/
-│   ├── app-readme.md  # App 完整功能与版本文档
+│   ├── app-readme.md  # 脱敏说明与版本历史
+│   ├── hmac-signing.md # App 上报 HMAC 签名规范
 │   ├── database.md    # 数据库设计说明
 │   └── schema.sql     # 数据库建表脚本（导入即可建库）
 ├── screenshots/
@@ -61,7 +64,7 @@ mysql -u <user> -p <database> < docs/schema.sql
 cp api/config.example.php server/api-config.php   # 放到 Web 根目录之外
 ```
 
-`api/index.php` 默认从 `../server/api-config.php` 读取配置。健康检查：
+`api/index.php` 默认从 `../server/api-config.php` 读取配置。App 上报默认强制 HMAC：服务端 `app_hmac_secret` 与客户端 `JERSIX_HMAC_SECRET` 必须填同一随机长串、`JERSIX_APP_KEY` 与服务端 `app_key_hash` 对应，否则上报返回 503/401 或客户端跳过上报；规范与测试向量见 [`docs/hmac-signing.md`](docs/hmac-signing.md)。健康检查：
 
 ```
 GET /api/index.php?action=health
