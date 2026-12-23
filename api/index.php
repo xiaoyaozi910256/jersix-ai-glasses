@@ -19,9 +19,20 @@ function db($cfg){ static $pdo=null; if($pdo) return $pdo;
 function needAdmin(){ if(empty($_SESSION['admin'])) out(['ok'=>false,'error'=>'unauthorized'],401); }
 function verifySecret($stored,$plain){ if(!$stored) return false; if(str_starts_with($stored,'$2y$')||str_starts_with($stored,'$argon2')) return password_verify($plain,$stored); return hash_equals($stored,hash('sha256',$plain)); } // legacy sha256 accepted for migration; new configs should use password_hash()
 function needApp($cfg){ $k=$_SERVER['HTTP_X_APP_KEY']??''; if(!$k || !verifySecret($cfg['app_key_hash'],$k)) out(['ok'=>false,'error'=>'bad_app_key'],401);
-  // Optional HMAC signing: if app_hmac_secret configured, require X-Timestamp + X-Signature=HMAC_SHA256(secret, timestamp.'.'.raw_body), 5min window.
+  // HMAC 默认强制（app_require_hmac 缺省 true）：未配 secret 直接 503，迫使部署者配置；
+  // 仅迁移期可显式设 false（共享静态 Key 泄漏即可伪造上报，见 README 轮换说明）。
+  $requireHmac=$cfg['app_require_hmac']??true;
+  if($requireHmac && (empty($cfg['app_hmac_secret']) || str_starts_with((string)$cfg['app_hmac_secret'],'replace_')))
+    out(['ok'=>false,'error'=>'hmac_not_configured'],503);
   if(!empty($cfg['app_hmac_secret'])){ $ts=(int)($_SERVER['HTTP_X_TIMESTAMP']??0); $sig=$_SERVER['HTTP_X_SIGNATURE']??''; $raw=file_get_contents('php://input')?:'';
     if(abs(time()-$ts)>300 || !hash_equals(hash_hmac('sha256',$ts.'.'.$raw,$cfg['app_hmac_secret']),$sig)) out(['ok'=>false,'error'=>'bad_signature'],401); } }
+// 服务端登录限流：按 IP+账号存文件（Web 根外 server/），清 cookie 不能绕过。
+function loginRateFile(){ return __DIR__.'/../server/login-attempts.json'; }
+function loginRateLoad(){ $f=loginRateFile(); if(!is_file($f)) return []; $j=json_decode((string)file_get_contents($f),true); return is_array($j)?$j:[]; }
+function loginRateSave($d){ $f=loginRateFile(); $dir=dirname($f); if(!is_dir($dir)) @mkdir($dir,0700,true);
+  $fp=@fopen($f,'c+'); if(!$fp) return; flock($fp,LOCK_EX); ftruncate($fp,0); rewind($fp);
+  fwrite($fp,json_encode($d)); fflush($fp); flock($fp,LOCK_UN); fclose($fp); @chmod($f,0600); }
+function loginRateKey(){ return hash('sha256',($_SERVER['REMOTE_ADDR']??'unknown').'|admin'); }
 function uuid4(){ $d=random_bytes(16); $d[6]=chr(ord($d[6])&0x0f|0x40); $d[8]=chr(ord($d[8])&0x3f|0x80);
   return vsprintf('%s%s-%s-%s-%s-%s%s%s',str_split(bin2hex($d),4)); }
 $action=$_GET['action']??'health';
@@ -29,10 +40,11 @@ try{
  if($action==='health'){ $n=db($cfg)->query("SELECT COUNT(*) c FROM information_schema.tables WHERE table_schema=DATABASE()")->fetch();
    out(['ok'=>true,'service'=>'jersix-api','version'=>1,'tables'=>(int)$n['c'],'time'=>date('c')]); }
  if($action==='admin_login'){ $b=body();
-   $now=time(); $_SESSION['login_fails']=array_values(array_filter($_SESSION['login_fails']??[],fn($x)=>$x>$now-900));
-   if(count($_SESSION['login_fails'])>=5) out(['ok'=>false,'error'=>'too_many_attempts_try_later'],429);
-   if(!verifySecret($cfg['admin_password_hash'],(string)($b['password']??''))){ $_SESSION['login_fails'][]=$now; out(['ok'=>false,'error'=>'bad_password'],401); }
-   $_SESSION['login_fails']=[]; session_regenerate_id(true); $_SESSION['admin']=1; out(['ok'=>true]); }
+   $now=time(); $rk=loginRateKey(); $all=loginRateLoad();
+   foreach($all as $k=>$v){ $all[$k]=array_values(array_filter((array)$v,fn($x)=>$x>$now-900)); if(!$all[$k]) unset($all[$k]); }
+   if(count($all[$rk]??[])>=5){ loginRateSave($all); out(['ok'=>false,'error'=>'too_many_attempts_try_later'],429); }
+   if(!verifySecret($cfg['admin_password_hash'],(string)($b['password']??''))){ $all[$rk][]=$now; loginRateSave($all); out(['ok'=>false,'error'=>'bad_password'],401); }
+   unset($all[$rk]); loginRateSave($all); session_regenerate_id(true); $_SESSION['admin']=1; out(['ok'=>true]); }
  if($action==='admin_logout'){ $_SESSION=[]; session_destroy(); out(['ok'=>true]); }
  if($action==='overview'){ needAdmin(); $p=db($cfg);
    $q=function($s)use($p){return (int)$p->query($s)->fetch()['c'];};
@@ -77,7 +89,11 @@ try{
    $phone=trim((string)($b['phone']??'')); $email=trim((string)($b['email']??''));
    if($phone!=='' && !preg_match('/^\+?[0-9]{7,15}$/',$phone)) out(['ok'=>false,'error'=>'invalid_phone'],422);
    if($email!=='' && !filter_var($email,FILTER_VALIDATE_EMAIL)) out(['ok'=>false,'error'=>'invalid_email'],422);
-   foreach(['device_uuid','glasses_serial','serial_number','mac_address','nickname','model','ble_name'] as $f) if(isset($b[$f]) && strlen((string)$b[$f])>128) out(['ok'=>false,'error'=>'field_too_long'],422);
+   foreach(['device_uuid','glasses_serial','serial_number','mac_address','nickname','model','ble_name','locale','brand','os_version','app_version','glasses_model','hardware_version','firmware_version','color'] as $f) if(isset($b[$f]) && strlen((string)$b[$f])>128) out(['ok'=>false,'error'=>'field_too_long'],422);
+   if(($phone!==''||$email!=='') && trim((string)($b['device_uuid']??''))==='') out(['ok'=>false,'error'=>'device_uuid_required_with_contact'],422);
+   if(isset($b['battery_percent']) && ((int)$b['battery_percent']<0||(int)$b['battery_percent']>100)) out(['ok'=>false,'error'=>'invalid_battery'],422);
+   foreach(['storage_total_mb','storage_used_mb','screen_width','screen_height'] as $f) if(isset($b[$f]) && (int)$b[$f]<0) out(['ok'=>false,'error'=>'invalid_number'],422);
+   if(!empty($b['mac_address']) && strlen(preg_replace('/[^0-9A-Fa-f]/','',(string)$b['mac_address']))!==12) out(['ok'=>false,'error'=>'invalid_mac'],422);
    $deviceUuid=trim((string)($b['device_uuid']??'')); $serial=trim((string)($b['glasses_serial']??($b['serial_number']??'')));
    // MAC fallback: glasses often have no serial; normalize MAC (uppercase, colon) and use as serial identity.
    $macRaw=strtoupper(trim((string)($b['mac_address']??'')));

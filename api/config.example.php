@@ -9,7 +9,12 @@ return [
     'db_pass' => 'your_db_password',
     // 管理员密码哈希（推荐 password_hash）：php -r "echo password_hash('你的密码',PASSWORD_DEFAULT);" 旧 sha256 仍兼容
     'admin_password_hash' => 'replace_with_password_hash_of_admin_password',
-    // App 访问密钥哈希（password_hash 推荐，旧 sha256 兼容）；可选 app_hmac_secret 启用 HMAC 签名
+    // App 访问密钥哈希（password_hash 推荐，旧 sha256 兼容）。
+    // 共享静态 Key 风险：任一 App 提取到即可伪造上报，必须配合下方 HMAC 并定期轮换：
+    // 轮换=生成新 Key/Secret→更新本配置与新版 App→旧版停用后删除旧值；泄漏立即轮换。
     'app_key_hash' => 'replace_with_password_hash_of_app_key',
-    // 'app_hmac_secret' => 'optional_hmac_secret_for_signed_app_reports',
+    // HMAC 默认强制：secret 必须填随机长串（与 App 内置一致），未填 API 返回 503。
+    // 仅迁移期可把 app_require_hmac 设 false，迁移完成务必改回 true。
+    'app_require_hmac' => true,
+    'app_hmac_secret' => 'replace_with_random_hmac_secret',
 ];
