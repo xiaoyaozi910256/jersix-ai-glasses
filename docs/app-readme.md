@@ -4,7 +4,7 @@
 
 - 包名：`ai.aurora.lens`；前端版本：`2.27.1`（见 `app/assets/app.js` 的 `JERSIX_APP_VERSION`）。
 - 形态：WebView 前端（`app/assets/`）+ 原生桥接壳（`app/android/MainActivity.java` + `AndroidManifest.xml`）。
-- **不能直接编译**：`MainActivity.java` 引用的 21 个同包类未开源（逐条见 `app/android/DEPENDENCIES.md`），其中 `GlassLink`（BLE）与 `WifiBridge`（热点/相册同步）协议部分未开源；第三方 `libs/`、`jniLibs/`、`res/`、语音模型与签名 keystore 亦不含。补齐第三方依赖仍不能构建 APK，需自备缺失类实现。
+- **不能直接编译**：`MainActivity.java` 引用的 17 个同包 Java 类未开源（逐条见 `app/android/DEPENDENCIES.md`），其中 `GlassLink`（BLE）与 `WifiBridge`（热点/相册同步）协议部分未开源；第三方 `libs/`、`jniLibs/`、`res/`、语音模型与签名 keystore 亦不含。补齐第三方依赖仍不能构建 APK，需自备缺失类实现。
 - 语言：28 个国家/地区选项，27 种语言包（`i18n.js`）。
 - 密钥：源码不内置模型/API 密钥；`JERSIX_APP_KEY='YOUR_KEY_HERE'` 为占位，未替换时不上报。使用者在 App 内自填模型 Key。
 
