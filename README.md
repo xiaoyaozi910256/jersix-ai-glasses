@@ -11,9 +11,9 @@
 - **眼镜连接**：BLE 连接眼镜、电量显示、拍照 / 录像 / 录音、Wi-Fi 同步相册到 App 私有相册
 - **AI 视觉**：拍照自动进入 AI 对话识别、AI 视觉识物 / OCR、媒体中心（打开、播放、编辑、选择、删除）
 - **AI 对话**：语音唤醒、AI 对话、眼镜扬声器 TTS、实时语音 / 实时视频
-- **同传与导航**：豆包同传、28 语言翻译、高德全屏地图导航（路线绘制、转向 HUD、眼镜播报）
+- **同传与导航**：豆包同传、28 国家/地区 · 27 语言包翻译、高德全屏地图导航（路线绘制、转向 HUD、眼镜播报）
 - **视频通话**：Agora 视频通话、全屏实景预览（RTSP）
-- **设备管理后台**：用户 / 设备 / 固件 / App 版本 / AI 模型 / 消息 / 商城 / 订单 / 数据分析
+- **设备管理后台**：总览/用户/设备接真实 API；固件/App/AI/消息/商城/商品/订单/分析/设置为演示数据并明确标注，未接 API
 - **数据同步**：App 数据实时同步后台，一人一镜绑定
 
 ## 仓库结构
@@ -21,10 +21,10 @@
 ```
 .
 ├── app/assets/        # Android 配套 App 前端源码（原生壳 + WebView）
-│   ├── index.html     # App 主界面
-│   ├── app.js         # 主逻辑
-│   ├── pages.js       # 页面模块
-│   └── style.css      # 样式
+│   ├── index.html / app.js / pages.js / style.css
+│   ├── task-machine.js / i18n.js / capture-controls.js / pages-data.js
+│   ├── splash.js / connect.js / pair.js / scan.js / logo-icon.svg
+├── app/android/       # 原生壳 MainActivity.java + AndroidManifest.xml（第三方 libs/jniLibs/res/keystore 不含，不能单独构建发布 APK）
 ├── admin/
 │   └── index.html     # 设备管理后台（单页）
 ├── api/
@@ -73,7 +73,7 @@ GET /api/index.php?action=health
 
 ### 4. App 前端
 
-`app/assets/` 为 App 的 WebView 前端源码。模型 API Key 由使用者在 App 内「我的 → AI 模型」自行填入，源码与安装包均不内置任何密钥。完整功能、版本演进与真机验收记录见 [`docs/app-readme.md`](docs/app-readme.md)。
+`app/assets/` 为 App 的 WebView 前端源码。模型 API Key 由使用者在 App 内「我的 → AI 模型」自行填入，源码与安装包均不内置任何密钥。说明见 [`docs/app-readme.md`](docs/app-readme.md)。
 
 ## 截图
 
@@ -82,7 +82,7 @@ GET /api/index.php?action=health
 ## 安全与脱敏说明
 
 - 仓库内不含任何真实 API Key、数据库密码、管理员密码、令牌或个人设备标识；配置一律通过 `api/config.example.php` 模板由部署者自填。
-- 密码与 API Key 在数据库中只存哈希（见 `docs/database.md`）。
+- 管理员密码/App Key 配置推荐 `password_hash()`（旧 SHA-256 兼容迁移）；登录失败限流；App 上报可选 HMAC 签名（见 `api/config.example.php`）。
 - `.gitignore` 已排除 `*.apk`、`*.aab`、签名文件、`.env` 与密钥类文件，请勿强制提交。
 - APK 安装包、固件与第三方反编译源码因体积、版权与隐私原因不纳入仓库。
 
