@@ -117,6 +117,7 @@ GET /api/index.php?action=health
 ## 安全与脱敏说明
 
 - 仓库内不含任何真实 API Key、数据库密码、管理员密码、令牌或个人设备标识；配置一律通过 `api/config.example.php` 模板由部署者自填。
+- Agora 视频通话页的 App ID 与 RTC Token 为占位符（`YOUR_AGORA_APP_ID` / `YOUR_AGORA_RTC_TOKEN`）：部署者须在 Agora 控制台创建自己的项目填入 App ID，并由自己的服务端签发短期 Token；真实值不要提交到公开仓库。`scripts/check.js` 已加防回归扫描（硬编码 AppID/Key/Token、Agora Token 形态、非零 MAC 等），CI 随 `npm test` 运行。
 - 管理员密码/App Key 配置推荐 `password_hash()`（旧 SHA-256 兼容迁移）；登录失败限流为服务端文件计数（按 IP+账号，清 cookie 不能绕过）；App 上报 HMAC 默认强制（未配 secret 返回 503，迁移期才可显式关闭）。共享静态 App Key 泄漏即可伪造上报，必须配合 HMAC 并定期轮换：生成新 Key/Secret→更新服务器配置与新版 App→旧版停用后删除旧值，泄漏立即轮换（见 `api/config.example.php`）。
 - `.gitignore` 已排除 `*.apk`、`*.aab`、签名文件、`.env` 与密钥类文件，请勿强制提交。
 - APK 安装包、固件与第三方反编译源码因体积、版权与隐私原因不纳入仓库。
