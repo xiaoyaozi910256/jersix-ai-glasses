@@ -1,5 +1,7 @@
 # JERSIX AI 智能眼镜 — UI 与后台参考实现（非可构建 App）
 
+**简体中文** | [English](README.en.md)
+
 [![CI](https://github.com/xiaoyaozi910256/jersix-ai-glasses/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyaozi910256/jersix-ai-glasses/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/xiaoyaozi910256/jersix-ai-glasses?style=social)](https://github.com/xiaoyaozi910256/jersix-ai-glasses/stargazers)
@@ -11,6 +13,8 @@
 > ⚠️ **定位声明：本仓库是 WebView 前端 UI + 设备管理后台 + PHP/MySQL API 的参考实现，不是可直接构建发布的开源眼镜 App。** 蓝牙/热点等核心协议实现未开源（`app/android/` 只有桥接壳 + 17 个无功能桩），第三方 libs/jniLibs/完整 res/keystore 不含，**不能构建发布 APK**，也不能靠补依赖补齐。眼镜连接、AI、同传、通话等条目描述的是前端 UI 与桥接接口，无原生协议实现时不具备实际设备功能。
 
 参考实现构成：Android App 前端源码（原生层为 MainActivity 桥接壳 + 17 个同包类脱敏桩（stub，非协议/功能实现），见 app/android/DEPENDENCIES.md）+ 设备管理后台 + PHP/MySQL 后端 API + 数据库设计 + 产品文档。
+
+![30 秒演示：手机 UI 多页切换 + 管理后台（脱敏本地渲染）](screenshots/demo.gif)
 
 ![JERSIX AI 智能眼镜产品图](screenshots/product.png)
 
@@ -46,12 +50,14 @@
 │   ├── database.md    # 数据库设计说明
 │   └── schema.sql     # 数据库建表脚本（导入即可建库）
 ├── screenshots/
+│   ├── demo.gif       # 约 30 秒演示（手机 UI + 后台，脱敏本地渲染）
 │   ├── product.png    # 产品图
 │   ├── app-*.png      # 手机 App 功能页截图（本地脱敏渲染）
 │   ├── admin-*.png    # 管理后台截图（演示数据）
 │   └── README.md      # 截图说明
 ├── LICENSE            # MIT
-└── README.md
+├── README.md          # 简体中文
+└── README.en.md       # English
 ```
 
 ## 快速开始
