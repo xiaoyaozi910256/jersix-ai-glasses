@@ -39,6 +39,8 @@
 │   └── schema.sql     # 数据库建表脚本（导入即可建库）
 ├── screenshots/
 │   ├── product.png    # 产品图
+│   ├── app-*.png      # 手机 App 功能页截图（本地脱敏渲染）
+│   ├── admin-*.png    # 管理后台截图（演示数据）
 │   └── README.md      # 截图说明
 ├── LICENSE            # MIT
 └── README.md
@@ -80,7 +82,37 @@ GET /api/index.php?action=health
 
 ## 截图
 
-产品图见上方；截图目录说明见 [`screenshots/README.md`](screenshots/README.md)。为保护隐私，本仓库不包含真机个人截图、相册内容或账号界面截图。
+以下为仓库内前端与后台在本地脱敏环境真实渲染的界面截图（非真机个人截图）：手机图为未连接、模型未配置的初始状态，设备标识已打码、通话页 App ID 已占位；后台图中的用户、设备与数字均为演示示例数据，图内已标注。完整清单见 [`screenshots/README.md`](screenshots/README.md)。为保护隐私，本仓库不包含真机个人截图、相册内容或账号界面截图。
+
+### 手机 App 功能页
+
+| 首页 | 连接设备 | AI 对话 |
+|---|---|---|
+| ![镜界首页](screenshots/app-01-home.png) | ![连接设备](screenshots/app-02-connect.png) | ![AI 对话](screenshots/app-03-ai-chat.png) |
+
+| AI 技能 | 同声传译 | 导航 |
+|---|---|---|
+| ![AI 技能](screenshots/app-04-skills.png) | ![同声传译](screenshots/app-05-translate.png) | ![导航](screenshots/app-06-navigation.png) |
+
+| 实时视频通话 | 眼镜影像 / 相册 | 我的 / 设置 |
+|---|---|---|
+| ![实时视频通话](screenshots/app-07-video-call.png) | ![眼镜影像与相册](screenshots/app-08-album.png) | ![我的与设置](screenshots/app-09-settings.png) |
+
+### 管理后台（演示数据）
+
+![总览看板](screenshots/admin-01-overview.png)
+
+![用户管理](screenshots/admin-02-users.png)
+
+![设备管理](screenshots/admin-03-devices.png)
+
+![AI 大模型](screenshots/admin-04-ai-models.png)
+
+![订单支付](screenshots/admin-05-orders.png)
+
+![数据分析](screenshots/admin-06-analytics.png)
+
+![系统设置](screenshots/admin-07-settings.png)
 
 ## 安全与脱敏说明
 
