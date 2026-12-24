@@ -1,5 +1,13 @@
 # JERSIX AI 智能眼镜 — UI 与后台参考实现（非可构建 App）
 
+[![CI](https://github.com/xiaoyaozi910256/jersix-ai-glasses/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyaozi910256/jersix-ai-glasses/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/xiaoyaozi910256/jersix-ai-glasses?style=social)](https://github.com/xiaoyaozi910256/jersix-ai-glasses/stargazers)
+[![Issues](https://img.shields.io/github/issues/xiaoyaozi910256/jersix-ai-glasses)](https://github.com/xiaoyaozi910256/jersix-ai-glasses/issues)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
+⭐ **Star / Watch** 本仓库可关注更新；想参与开发请看下方「参与贡献」，提问与想法去 [Discussions](https://github.com/xiaoyaozi910256/jersix-ai-glasses/discussions)。
+
 > ⚠️ **定位声明：本仓库是 WebView 前端 UI + 设备管理后台 + PHP/MySQL API 的参考实现，不是可直接构建发布的开源眼镜 App。** 蓝牙/热点等核心协议实现未开源（`app/android/` 只有桥接壳 + 17 个无功能桩），第三方 libs/jniLibs/完整 res/keystore 不含，**不能构建发布 APK**，也不能靠补依赖补齐。眼镜连接、AI、同传、通话等条目描述的是前端 UI 与桥接接口，无原生协议实现时不具备实际设备功能。
 
 参考实现构成：Android App 前端源码（原生层为 MainActivity 桥接壳 + 17 个同包类脱敏桩（stub，非协议/功能实现），见 app/android/DEPENDENCIES.md）+ 设备管理后台 + PHP/MySQL 后端 API + 数据库设计 + 产品文档。
@@ -121,6 +129,18 @@ GET /api/index.php?action=health
 - 管理员密码/App Key 配置推荐 `password_hash()`（旧 SHA-256 兼容迁移）；登录失败限流为服务端文件计数（按 IP+账号，清 cookie 不能绕过）；App 上报 HMAC 默认强制（未配 secret 返回 503，迁移期才可显式关闭）。共享静态 App Key 泄漏即可伪造上报，必须配合 HMAC 并定期轮换：生成新 Key/Secret→更新服务器配置与新版 App→旧版停用后删除旧值，泄漏立即轮换（见 `api/config.example.php`）。
 - `.gitignore` 已排除 `*.apk`、`*.aab`、签名文件、`.env` 与密钥类文件，请勿强制提交。
 - APK 安装包、固件与第三方反编译源码因体积、版权与隐私原因不纳入仓库。
+
+## 参与贡献 / Contributing
+
+欢迎参与 UI、后台、API、翻译、文档与测试——核心蓝牙/热点协议未开源、Android 为桥接壳+桩，这部分不在贡献范围内，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+- 🌱 新手任务：[good first issue](https://github.com/xiaoyaozi910256/jersix-ai-glasses/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+- 🙋 需要帮助：[help wanted](https://github.com/xiaoyaozi910256/jersix-ai-glasses/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+- 💬 提问/想法：[Discussions](https://github.com/xiaoyaozi910256/jersix-ai-glasses/discussions)
+- 🐛 Bug / 功能建议：[Issues](https://github.com/xiaoyaozi910256/jersix-ai-glasses/issues/new/choose)
+
+可认领方向：前端 UI/无障碍、后台演示页接真实 API、27 语言包校对、部署文档与截图、测试与 CI 覆盖。提交前跑 `npm test`，切勿提交真实密钥/个人数据。
+
 
 ## License
 
