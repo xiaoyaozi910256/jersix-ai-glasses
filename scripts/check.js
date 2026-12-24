@@ -66,13 +66,34 @@ if (/apply false/.test(gradle)&&/android\s*\{/.test(gradle)) err('gradle apply f
 // 4) 安全扫描：app/admin/api/docs/README/scripts 全扫（读失败即失败）
 // Specific identifiers (real domain / device MAC fragments) must not be
 // committed to this public repo; pass them locally via CHECK_DENYLIST=a,b.
-const secretRe = /sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}/;
 const denyList = (process.env.CHECK_DENYLIST || '').split(',').map(s => s.trim()).filter(Boolean);
-for (const f of [...walk('app',['.js','.html','.css','.java','.xml','.gradle','.md']),
-                 ...walk('admin',['.html']), ...walk('api',['.php']),
-                 ...walk('docs',['.md','.sql']), ...walk('scripts',['.js']), 'README.md','package.json']) {
-  const t=read(f); if (secretRe.test(t) || denyList.some(s => t.includes(s))) err(`secret/domain pattern in ${f}`);
+// 防回归：硬编码 AppID/Key/Token/Secret/密码、Agora RTC Token、32 位十六进制 ID、
+// 非零 MAC、云厂商密钥与私钥头。占位符（YOUR_* / test-* / example / 空串）放行。
+const secretRes = [
+  /sk-[A-Za-z0-9]{20,}/, /AKIA[0-9A-Z]{16}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  /\b007[A-Za-z0-9+/=_-]{40,}/,                       // Agora RTC Token 形态
+  /["'][0-9a-fA-F]{32}["']/,                          // 32 位十六进制 App ID / Key
+  /[Bb]earer\s+[A-Za-z0-9._-]{20,}/,
+];
+const assignRe = /(?:app[_-]?id|api[_-]?key|access[_-]?key|secret|token|password|passwd|security[_-]?code|jscode)\s*[:=]\s*["']([^"']{16,})["']/gi;
+const macRe = /\b(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\b/g;
+const placeholder = v => /^(YOUR_|test-|example|demo|placeholder|changeme)/i.test(v) || v.includes('YOUR_');
+function walkAll(dir){ const out=[]; for(const e of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){
+  if (e.name==='.git'||e.name==='screenshots'||e.name==='node_modules') continue;
+  const rel=dir?dir+'/'+e.name:e.name;
+  if(e.isDirectory()) out.push(...walkAll(rel));
+  else if(/\.(js|html|css|java|xml|gradle|md|php|sql|json|ya?ml|svg|txt)$/.test(e.name)) out.push(rel);} return out; }
+for (const f of walkAll('')) {
+  const t=read(f);
+  if (secretRes.some(re=>re.test(t)) || denyList.some(s => t.includes(s)))
+    err(`secret/token pattern in ${f}`);
+  for (const m of t.matchAll(assignRe)) if (!placeholder(m[1])) err(`hardcoded credential assignment in ${f}`);
+  for (const m of t.matchAll(macRe)) if (m[0]!=='00:00:00:00:00:00') err(`non-zero MAC address in ${f}`);
 }
+// Agora 通话页必须保持占位符
+const pagesJs = read('app/assets/pages.js');
+if (!pagesJs.includes('id="callAppId" value="YOUR_AGORA_APP_ID"')) err('Agora App ID placeholder missing in pages.js');
+if (!pagesJs.includes('>YOUR_AGORA_RTC_TOKEN</textarea>')) err('Agora RTC Token placeholder missing in pages.js');
 // API 安全不变量
 const api=read('api/index.php');
 if (!/loginRate/.test(api)||/login_fails/.test(api)) err('admin login rate limit must be server-side store');
