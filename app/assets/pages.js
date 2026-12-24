@@ -202,10 +202,11 @@
         '<div class="pg-call-local" id="callLocal"><span>本地</span></div></div>' +
         '<div class="pg-call-status" id="callStatus">待机 · 点击下方「加入通话」</div>' +
         '<div class="pg-form" style="margin-top:12px">' +
-          '<label>App ID</label><input class="pg-input" id="callAppId" value="8914ddc880174e6f8c720345c20c8e7c">' +
+          '<label>App ID</label><input class="pg-input" id="callAppId" value="YOUR_AGORA_APP_ID">' +
           '<label>频道 Channel</label><input class="pg-input" id="callChannel" value="demo-channel">' +
           '<label>本机 UID</label><input class="pg-input" id="callUid" value="1001">' +
-          '<label>Token（临时·会过期）</label><textarea class="pg-input" id="callToken" rows="2" placeholder="RTC Token，过期请到 Agora 控制台重新生成">007eJxTYKj1eN7CH7TjhebcXa+zVCe2/X1u84srK9CRW8I6T+wH118FBgtLQ5OUlGQLCwNDc5NUszSLZHMjA2MT02Qjg2SLVPNkJynN7IZARob1sauYGBkYGZiB+FC2VjYTmGQGkzwMKam5+brJGYl5eak5LAyGBgaGAGgrJjk=</textarea>' +
+          '<label>Token（临时·会过期）</label><textarea class="pg-input" id="callToken" rows="2" placeholder="RTC Token，过期请到 Agora 控制台重新生成">YOUR_AGORA_RTC_TOKEN</textarea>' +
+          '<p style="font-size:.72rem;color:var(--muted);margin:8px 0 0;line-height:1.6">配置说明：App ID 与 Token 均为占位符，请替换为你在 Agora 控制台创建项目后取得的 App ID，并由你的服务端签发短期 RTC Token；不要把真实 App ID/Token 提交到公开仓库。</p>' +
         '</div>' +
         '<div class="pg-call-actions"><button class="pg-primary" data-action="video-call" id="callJoinBtn">加入通话</button>' +
         '<button class="pg-primary" data-action="video-leave" id="callLeaveBtn" disabled style="background:#8a9390">离开</button></div>' +
@@ -461,7 +462,7 @@
       if (join) {
         if (!root.ZhijieNative || typeof root.ZhijieNative.agoraInit !== 'function') { if(root.ZhijieToast)root.ZhijieToast('当前安装包不支持视频通话'); return; }
         var appId=(q('callAppId')||{}).value||'', channel=(q('callChannel')||{}).value||'', uid=parseInt((q('callUid')||{}).value||'1001',10)||1001, token=(q('callToken')||{}).value||'';
-        if(!appId||!channel){ if(root.ZhijieToast)root.ZhijieToast('请填写 App ID 与频道'); return; }
+        if(!appId||appId==='YOUR_AGORA_APP_ID'||!channel){ if(root.ZhijieToast)root.ZhijieToast('请先把 YOUR_AGORA_APP_ID 替换为你的 Agora App ID 并填写频道'); return; }
         join.textContent='连接中…'; join.disabled=true;
         try { root.ZhijieNative.agoraInit(appId); root.ZhijieNative.agoraJoin(token,channel,uid); } catch(err){ if(root.ZhijieToast)root.ZhijieToast('通话启动失败: '+err.message); }
         return;
