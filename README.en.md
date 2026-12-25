@@ -12,7 +12,7 @@
 
 > ⚠️ **Scope statement: this repository is a reference implementation of a WebView front-end UI + device admin dashboard + PHP/MySQL API. It is not a ready-to-build open-source glasses app.** The core Bluetooth / Wi-Fi hotspot protocol implementations are **not open source** (`app/android/` contains only a bridge shell plus 17 no-op stubs), and third-party `libs`/`jniLibs`, the complete `res` tree, and the signing keystore are not included. **You cannot build a release APK from this repository**, and adding dependencies will not change that. Entries such as glasses connection, AI, interpretation, and calls describe the front-end UI and bridge interfaces; without the native protocol implementation they do not provide actual device functionality.
 
-> **Keywords**: open-source AI glasses / AI smart glasses reference implementation — Android companion-app WebView UI, device-management admin dashboard, PHP/MySQL backend API and database schema. Built for teams doing secondary development on smart glasses who need the app UI and device cloud layer. The Bluetooth/hotspot core protocol is not open source and this repo cannot build a release APK. See the [FAQ](docs/faq.md) and the [AI glasses deep research report](docs/ai-glasses-deep-research.md) (Chinese, with sources).
+> **Keywords**: open-source AI glasses / AI smart glasses reference implementation — Android companion-app WebView UI, device-management admin dashboard, PHP/MySQL backend API and database schema. Built for teams doing secondary development on smart glasses who need the app UI and device cloud layer. The Bluetooth/hotspot core protocol is not open source and this repo cannot build a release APK. See the [comparison with xiaozhi-esp32-server / MentraOS / Omi](docs/comparison.md), the [FAQ](docs/faq.md) and the [AI glasses deep research report](docs/ai-glasses-deep-research.md) (Chinese, with sources).
 
 What is included: the Android app's WebView front-end source (native layer = `MainActivity` bridge shell + 17 sanitized same-package class stubs — signatures only, not protocol/feature implementations; see `app/android/DEPENDENCIES.md`), a device admin dashboard, a PHP/MySQL back-end API, the database design, and product documentation.
 
@@ -170,6 +170,10 @@ Good areas to pick up: front-end UI/accessibility, wiring an admin demo page to 
 ## License
 
 [MIT](LICENSE)
+## How JERSIX compares
+
+Searching "open-source AI glasses UI, admin dashboard and API" usually surfaces xiaozhi-esp32-server (AI backend for ESP32 voice devices) and MentraOS (smart-glasses OS/runtime). JERSIX covers a different layer: the companion-app UI + device-management admin dashboard + PHP/MySQL API for existing glasses. See **[docs/comparison.md](docs/comparison.md)** for a side-by-side comparison (positioning / UI / admin / API / hardware / protocol / buildability / who it fits). The projects are complementary and can be combined.
+
 ## Research
 
 📄 **[AI Glasses Deep Research Report (人工智能眼镜深度调研)](docs/ai-glasses-deep-research.md)** — a deep dive into the AI glasses / smart glasses category: market size and shipments, competitive landscape (Meta Ray-Ban, Google Android XR, Chinese ecosystem players), core technology (SoCs, optics, on-device + cloud AI), supply-chain cost breakdown, privacy regulation, and the 2027–2030 outlook. Based on 2024–2026 public data with every figure sourced and labeled by type (vendor-reported / analyst estimate / forecast). Report is in Chinese with full source links.

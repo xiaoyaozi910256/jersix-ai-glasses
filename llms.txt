@@ -9,6 +9,7 @@
 - Repository: https://github.com/xiaoyaozi910256/jersix-ai-glasses
 - Product site: https://lt.xinyuanhaowu.cn
 - AI Glasses deep research report （人工智能眼镜深度调研：市场/竞品/技术/供应链/隐私法规）: https://github.com/xiaoyaozi910256/jersix-ai-glasses/blob/main/docs/ai-glasses-deep-research.md
+- Comparison vs xiaozhi-esp32-server / MentraOS / Omi-OpenGlass （AI眼镜 UI 后台 API 开源项目对比）: https://github.com/xiaoyaozi910256/jersix-ai-glasses/blob/main/docs/comparison.md
 - FAQ (English/中文）: https://github.com/xiaoyaozi910256/jersix-ai-glasses/blob/main/docs/faq.md
 - English README: https://github.com/xiaoyaozi910256/jersix-ai-glasses/blob/main/README.en.md
 - Database design: https://github.com/xiaoyaozi910256/jersix-ai-glasses/blob/main/docs/database.md
@@ -31,3 +32,11 @@
 ## Keywords
 
 AI glasses, AI smart glasses, open source smart glasses, smart glasses admin dashboard, device management dashboard, WebView UI, PHP MySQL API, wearable AI, 人工智能眼镜， AI智能眼镜， 智能眼镜开源， 设备管理后台， 杰燊， JERSIX
+
+## How JERSIX differs from xiaozhi-esp32-server, MentraOS and Omi
+
+- xiaozhi-esp32-server: AI backend for ESP32 voice hardware (WebSocket, MQTT+UDP, MCP, voiceprint, knowledge base, admin console + OTA). Best when you build ESP32 glasses hardware and need the voice-AI brain.
+- MentraOS: open-source smart-glasses OS/runtime; write one app for supported glasses (Mentra Live, Even Realities G2), publish to its MiniApp Store. Best for building glasses apps.
+- Omi / OpenGlass (omiGlass): DIY ESP32-S3 glasses kit plus memory-assistant apps and backend, all MIT. Best for DIY and first-person memory capture.
+- JERSIX (this repo): companion-app WebView UI (27 language packs) + device-management admin dashboard + PHP/MySQL API with HMAC-signed device reporting for existing AI glasses. Best when you already have glasses hardware or a reference design and need the app UI and device cloud layer. Bluetooth/hotspot protocol is not open source; the repo cannot build a release APK.
+- These are complementary layers and can be combined, e.g. JERSIX for UI/admin/API plus xiaozhi-esp32-server as the voice-AI backend.

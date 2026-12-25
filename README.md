@@ -12,7 +12,7 @@
 
 > ⚠️ **定位声明：本仓库是 WebView 前端 UI + 设备管理后台 + PHP/MySQL API 的参考实现，不是可直接构建发布的开源眼镜 App。** 蓝牙/热点等核心协议实现未开源（`app/android/` 只有桥接壳 + 17 个无功能桩），第三方 libs/jniLibs/完整 res/keystore 不含，**不能构建发布 APK**，也不能靠补依赖补齐。眼镜连接、AI、同传、通话等条目描述的是前端 UI 与桥接接口，无原生协议实现时不具备实际设备功能。
 
-> **关键词 / Keywords**：AI 智能眼镜（人工智能眼镜 / AI glasses / AI smart glasses）开源参考实现 — Android 配套 App WebView UI、设备管理后台（admin dashboard）、PHP/MySQL 后端 API 与数据库设计。适合做智能眼镜二次开发的团队复用 UI 与设备云后台；蓝牙/热点核心协议未开源，不能直接编译 APK。常见问题见 [docs/faq.md](docs/faq.md)，品类深度调研见 [人工智能眼镜深度调研报告](docs/ai-glasses-deep-research.md)。
+> **关键词 / Keywords**：AI 智能眼镜（人工智能眼镜 / AI glasses / AI smart glasses）开源参考实现 — Android 配套 App WebView UI、设备管理后台（admin dashboard）、PHP/MySQL 后端 API 与数据库设计。适合做智能眼镜二次开发的团队复用 UI 与设备云后台；蓝牙/热点核心协议未开源，不能直接编译 APK。与小智后端/MentraOS/Omi 的定位区别见 [AI眼镜 UI 后台 API 开源项目对比](docs/comparison.md)，常见问题见 [docs/faq.md](docs/faq.md)，品类深度调研见 [人工智能眼镜深度调研报告](docs/ai-glasses-deep-research.md)。
 
 参考实现构成：Android App 前端源码（原生层为 MainActivity 桥接壳 + 17 个同包类脱敏桩（stub，非协议/功能实现），见 app/android/DEPENDENCIES.md）+ 设备管理后台 + PHP/MySQL 后端 API + 数据库设计 + 产品文档。
 
@@ -159,6 +159,10 @@ GET /api/index.php?action=health
 ## License
 
 [MIT](LICENSE)
+## 与其他开源项目的区别
+
+搜索「AI眼镜 UI 后台 API 开源」常看到小智后端（xiaozhi-esp32-server，ESP32 语音 AI 后端）与 MentraOS（眼镜应用 OS/运行时）；JERSIX 补的是另一层：现成眼镜的配套 App UI + 设备管理后台 + PHP/MySQL API。逐项对比（定位/UI/后台/API/硬件/协议/能否编译/适合谁）见 **[docs/comparison.md](docs/comparison.md)**，四者可组合使用。
+
 ## 深度调研
 
 📄 **[人工智能眼镜（AI Glasses）深度调研报告](docs/ai-glasses-deep-research.md)** —— AI Glasses / 人工智能眼镜 / 智能眼镜品类的市场规模、竞品格局、核心技术（SoC、光学、端云 AI）、供应链成本、隐私法规与 2027–2030 趋势，2024–2026 数据、逐条标注来源与口径。想了解这个赛道为什么放量、卖得动的是哪种形态、开发者机会在哪，先读这篇。
