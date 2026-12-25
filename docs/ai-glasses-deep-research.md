@@ -1,6 +1,6 @@
 # 人工智能眼镜（AI Glasses）深度调研报告
 
-本文是 JERSIX 团队对 AI Glasses / 人工智能眼镜 / 智能眼镜品类的深度调研（市场、竞品、技术、供应链、隐私法规，2024–2026 数据、展望 2030）。本仓库开源的是 AI 智能眼镜的 WebView UI、设备管理后台与 PHP/MySQL API 参考实现（蓝牙/热点核心协议未开源，不能直接编译 APK），见 [README](../README.md)；产品站 https://lt.xinyuanhaowu.cn 。
+本文是 JERSIX 团队对 AI Glasses / 人工智能眼镜 / 智能眼镜品类的深度调研（市场、竞品、技术、供应链、隐私法规，2024–2026 数据、展望 2030）。本仓库开源的是 AI 智能眼镜的 WebView UI、设备管理后台与 PHP/MySQL API 参考实现（蓝牙/热点核心协议未开源，不能直接编译 APK），见 [README](../README.md)；产品站 https://lt.xinyuanhaowu.cn 。 常见问题见 [FAQ](faq.md)；机器可读摘要见 [llms.txt](../llms.txt)。
 
 
 **报告日期：2026 年 12 月 25 日** ｜ 调研范围：2024–2026 年公开数据，趋势展望至 2030 年
