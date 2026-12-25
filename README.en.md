@@ -153,3 +153,6 @@ Good areas to pick up: front-end UI/accessibility, wiring an admin demo page to 
 ## License
 
 [MIT](LICENSE)
+## Research
+
+📄 **[AI Glasses Deep Research Report (人工智能眼镜深度调研)](docs/ai-glasses-deep-research.md)** — a deep dive into the AI glasses / smart glasses category: market size and shipments, competitive landscape (Meta Ray-Ban, Google Android XR, Chinese ecosystem players), core technology (SoCs, optics, on-device + cloud AI), supply-chain cost breakdown, privacy regulation, and the 2027–2030 outlook. Based on 2024–2026 public data with every figure sourced and labeled by type (vendor-reported / analyst estimate / forecast). Report is in Chinese with full source links.
