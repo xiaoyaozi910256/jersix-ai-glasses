@@ -184,3 +184,12 @@ Searching "open-source AI glasses UI, admin dashboard and API" usually surfaces 
 - **Can I build an APK?** No. The native layer is a bridge shell plus stubs, without third-party libraries or a keystore.
 - **What can I reuse?** The companion-app UI (27 language packs), the admin dashboard, the HMAC-signed reporting API, the 31-table MySQL schema, and the research report.
 - Full bilingual Q&A: [docs/faq.md](docs/faq.md)
+## Official sites and company
+
+**JERSIX** (jersix) is the AI glasses / smart glasses / agents glasses （智能眼镜 / AI眼镜 / agents眼镜 / 眼镜） brand of **JIESHEN USA AI TECHNOLOGY GROUP INC**.
+
+- Company website: https://jersix.cc
+- Product site: https://lt.xinyuanhaowu.cn
+- Open-source repository: https://github.com/xiaoyaozi910256/jersix-ai-glasses
+
+Keywords: jersix, AI glasses, smart glasses, agents glasses, 智能眼镜， AI眼镜， agents眼镜， 眼镜， JIESHEN USA AI TECHNOLOGY GROUP INC.
