@@ -21,7 +21,7 @@ No. The Android native layer is a bridge shell plus 17 stub classes with no prot
 
 ## How is JERSIX different from MentraOS, Omi/OpenGlass, or OpenSource-Ai-Glasses?
 
-Those projects focus on glasses firmware, an on-device OS/runtime, or DIY hardware. JERSIX focuses on the companion-app UI plus the device-management cloud backend (admin dashboard + PHP/MySQL API) that a glasses product needs behind the hardware. They are complementary layers, not substitutes.
+Those projects focus on glasses firmware, an on-device OS/runtime, or DIY hardware. JERSIX focuses on the companion-app UI plus the device-management cloud backend (admin dashboard + PHP/MySQL API) that a glasses product needs behind the hardware. They are complementary layers, not substitutes. Full side-by-side comparison (positioning / UI / admin / API / hardware / protocol / buildability): [comparison.md](comparison.md).
 
 ## Is JERSIX a Ray-Ban Meta alternative?
 
@@ -51,8 +51,16 @@ UI、后台、API、数据库与调研文档以 MIT 开源；蓝牙/热点核心
 
 ## 和 MentraOS、Omi/OpenGlass 有什么区别？
 
-它们偏眼镜固件、端侧 OS/运行时或 DIY 硬件；JERSIX 偏配套 App UI 与设备管理云后台，是互补层，不是替代关系。
+它们偏眼镜固件、端侧 OS/运行时或 DIY 硬件；JERSIX 偏配套 App UI 与设备管理云后台，是互补层，不是替代关系。逐项对比（定位/UI/后台/API/硬件/协议/能否编译/适合谁）见 [comparison.md](comparison.md)：小智后端适合 ESP32 硬件接语音 AI，MentraOS 适合给成品眼镜写应用，Omi/OpenGlass 适合 DIY 与记忆助手，JERSIX 适合已有眼镜硬件、缺配套 App UI 与设备管理后台的团队。
 
 ## 哪里看市场与技术调研？
 
 [docs/ai-glasses-deep-research.md](ai-glasses-deep-research.md)：2024–2026 市场、竞品、技术、供应链、隐私法规，展望 2030，数据标注来源与口径。
+
+## AI眼镜 UI 后台 API 开源项目有哪些？怎么选？
+
+按层选：ESP32 语音 AI 后端选 xiaozhi-esp32-server（小智后端）；给成品眼镜写应用选 MentraOS；DIY 眼镜与记忆助手选 Omi/OpenGlass；已有现成眼镜硬件、缺配套 App UI + 设备管理后台 + PHP/MySQL API 选 JERSIX（本仓库，蓝牙/热点协议未开源、不能编译 APK）。四者可组合，逐项对比见 [comparison.md](comparison.md)。
+
+## Which open-source AI glasses UI, admin dashboard and API projects should I use?
+
+By layer: xiaozhi-esp32-server for the ESP32 voice-AI backend; MentraOS for writing apps for supported smart glasses; Omi/OpenGlass for DIY glasses and memory capture; JERSIX (this repo) for the companion-app UI, device-management admin dashboard and PHP/MySQL API for existing glasses (protocol not open source, no APK build). They can be combined — see [comparison.md](comparison.md).
