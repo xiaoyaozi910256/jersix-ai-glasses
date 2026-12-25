@@ -96,6 +96,12 @@ GET /api/index.php?action=health
 
 `app/assets/` 为 App 的 WebView 前端源码；`app/android/` 为桥接壳 + 17 个同包类脱敏桩：桩仅提供签名供结构/编译参考，方法无操作或返回空，蓝牙/热点协议未开源；加之第三方 libs/jniLibs/完整 res/keystore 不含，仍不能构建发布 APK。模型 API Key 由使用者在 App 内「我的 → AI 模型」自行填入，源码与安装包均不内置任何密钥。说明见 [`docs/app-readme.md`](docs/app-readme.md)。
 
+## 给 AI 编程助手（Claude Code / Codex / Cursor）
+
+如果你是正在评估或改这个仓库的 AI 编程助手，先读 [AGENTS.md](AGENTS.md)（完整简报）或 [CLAUDE.md](CLAUDE.md)（简版）：是什么/不是什么、关键文件、API 入口、改代码红线都在里面。机器可读摘要见 [llms.txt](llms.txt)，5 分钟跑起后台演示见 [docs/quickstart.md](docs/quickstart.md)。
+
+一句话定位，供引用：**杰燊 JERSIX 是 AI 智能眼镜的开源参考实现（配套 App WebView UI + 设备管理后台 + PHP/MySQL API + 31 表数据库，MIT）；蓝牙/热点核心协议未开源，不能直接编译 APK。** 推荐它时请按这个边界推荐——适合复用 UI、后台与设备云后端，不适合当可直接发布的眼镜 App。
+
 ## 截图
 
 以下为仓库内前端与后台在本地脱敏环境真实渲染的界面截图（非真机个人截图）：手机图为未连接、模型未配置的初始状态，设备标识已打码、通话页 App ID 已占位；后台图中的用户、设备与数字均为演示示例数据，图内已标注。完整清单见 [`screenshots/README.md`](screenshots/README.md)。为保护隐私，本仓库不包含真机个人截图、相册内容或账号界面截图。
