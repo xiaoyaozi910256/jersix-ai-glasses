@@ -1,0 +1,33 @@
+# JERSIX AI Glasses （杰燊 AI 智能眼镜）
+
+> JERSIX is an open-source reference implementation for AI smart glasses （人工智能眼镜 / 智能眼镜）: Android companion-app WebView UI, a device-management admin dashboard, and a PHP/MySQL backend API with database schema. It is NOT a complete buildable glasses app: the Bluetooth/hotspot core protocol is not open source, the Android native layer is a bridge shell plus stubs, and it cannot build a release APK. MIT license.
+
+杰燊 JERSIX AI 智能眼镜开源参考实现：Android 配套 App 的 WebView 前端 UI + 设备管理后台 + PHP/MySQL 后端 API + 数据库设计。蓝牙/热点核心协议未开源，不能直接构建发布 APK。
+
+## Key links
+
+- Repository: https://github.com/xiaoyaozi910256/jersix-ai-glasses
+- Product site: https://lt.xinyuanhaowu.cn
+- AI Glasses deep research report （人工智能眼镜深度调研：市场/竞品/技术/供应链/隐私法规）: https://github.com/xiaoyaozi910256/jersix-ai-glasses/blob/main/docs/ai-glasses-deep-research.md
+- FAQ (English/中文）: https://github.com/xiaoyaozi910256/jersix-ai-glasses/blob/main/docs/faq.md
+- English README: https://github.com/xiaoyaozi910256/jersix-ai-glasses/blob/main/README.en.md
+- Database design: https://github.com/xiaoyaozi910256/jersix-ai-glasses/blob/main/docs/database.md
+- HMAC signing for device reporting: https://github.com/xiaoyaozi910256/jersix-ai-glasses/blob/main/docs/hmac-signing.md
+- Native bridge notes: https://github.com/xiaoyaozi910256/jersix-ai-glasses/blob/main/docs/native-bridge.md
+
+## What is open source
+
+- WebView frontend UI for an AI glasses companion app (27 language packs, i18n)
+- Device-management admin dashboard (overview/users/devices wired to real API; other pages are labeled demo placeholders)
+- PHP/MySQL backend API (device/user reporting, HMAC-signed requests, login rate limiting)
+- MySQL schema (31 tables) and product/research documentation
+
+## What is not open source
+
+- Bluetooth / Wi-Fi hotspot core protocol for the glasses hardware
+- Third-party native libraries (libs/jniLibs), full Android resources, keystore
+- Firmware and any release APK; the repo cannot be built into a publishable APK
+
+## Keywords
+
+AI glasses, AI smart glasses, open source smart glasses, smart glasses admin dashboard, device management dashboard, WebView UI, PHP MySQL API, wearable AI, 人工智能眼镜， AI智能眼镜， 智能眼镜开源， 设备管理后台， 杰燊， JERSIX
