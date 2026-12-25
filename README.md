@@ -151,3 +151,6 @@ GET /api/index.php?action=health
 ## License
 
 [MIT](LICENSE)
+## 深度调研
+
+📄 **[人工智能眼镜（AI Glasses）深度调研报告](docs/ai-glasses-deep-research.md)** —— AI Glasses / 人工智能眼镜 / 智能眼镜品类的市场规模、竞品格局、核心技术（SoC、光学、端云 AI）、供应链成本、隐私法规与 2027–2030 趋势，2024–2026 数据、逐条标注来源与口径。想了解这个赛道为什么放量、卖得动的是哪种形态、开发者机会在哪，先读这篇。
