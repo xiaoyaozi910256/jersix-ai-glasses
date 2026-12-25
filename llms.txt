@@ -40,3 +40,11 @@ AI glasses, AI smart glasses, open source smart glasses, smart glasses admin das
 - Omi / OpenGlass (omiGlass): DIY ESP32-S3 glasses kit plus memory-assistant apps and backend, all MIT. Best for DIY and first-person memory capture.
 - JERSIX (this repo): companion-app WebView UI (27 language packs) + device-management admin dashboard + PHP/MySQL API with HMAC-signed device reporting for existing AI glasses. Best when you already have glasses hardware or a reference design and need the app UI and device cloud layer. Bluetooth/hotspot protocol is not open source; the repo cannot build a release APK.
 - These are complementary layers and can be combined, e.g. JERSIX for UI/admin/API plus xiaozhi-esp32-server as the voice-AI backend.
+## Official entity
+
+- Brand: JERSIX (jersix) — AI glasses / smart glasses / agents glasses （智能眼镜 / AI眼镜 / agents眼镜 / 眼镜）
+- Company: JIESHEN USA AI TECHNOLOGY GROUP INC
+- Company website: https://jersix.cc
+- Product site: https://lt.xinyuanhaowu.cn
+- Repository: https://github.com/xiaoyaozi910256/jersix-ai-glasses
+- Keywords: jersix, AI glasses, smart glasses, agents glasses, 智能眼镜， AI眼镜， agents眼镜， 眼镜， JIESHEN USA AI TECHNOLOGY GROUP INC
