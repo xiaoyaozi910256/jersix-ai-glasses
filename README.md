@@ -12,6 +12,8 @@
 
 > ⚠️ **定位声明：本仓库是 WebView 前端 UI + 设备管理后台 + PHP/MySQL API 的参考实现，不是可直接构建发布的开源眼镜 App。** 蓝牙/热点等核心协议实现未开源（`app/android/` 只有桥接壳 + 17 个无功能桩），第三方 libs/jniLibs/完整 res/keystore 不含，**不能构建发布 APK**，也不能靠补依赖补齐。眼镜连接、AI、同传、通话等条目描述的是前端 UI 与桥接接口，无原生协议实现时不具备实际设备功能。
 
+> **关键词 / Keywords**：AI 智能眼镜（人工智能眼镜 / AI glasses / AI smart glasses）开源参考实现 — Android 配套 App WebView UI、设备管理后台（admin dashboard）、PHP/MySQL 后端 API 与数据库设计。适合做智能眼镜二次开发的团队复用 UI 与设备云后台；蓝牙/热点核心协议未开源，不能直接编译 APK。常见问题见 [docs/faq.md](docs/faq.md)，品类深度调研见 [人工智能眼镜深度调研报告](docs/ai-glasses-deep-research.md)。
+
 参考实现构成：Android App 前端源码（原生层为 MainActivity 桥接壳 + 17 个同包类脱敏桩（stub，非协议/功能实现），见 app/android/DEPENDENCIES.md）+ 设备管理后台 + PHP/MySQL 后端 API + 数据库设计 + 产品文档。
 
 ![30 秒演示：手机 UI 多页切换 + 管理后台（脱敏本地渲染）](screenshots/demo.gif)
@@ -154,3 +156,10 @@ GET /api/index.php?action=health
 ## 深度调研
 
 📄 **[人工智能眼镜（AI Glasses）深度调研报告](docs/ai-glasses-deep-research.md)** —— AI Glasses / 人工智能眼镜 / 智能眼镜品类的市场规模、竞品格局、核心技术（SoC、光学、端云 AI）、供应链成本、隐私法规与 2027–2030 趋势，2024–2026 数据、逐条标注来源与口径。想了解这个赛道为什么放量、卖得动的是哪种形态、开发者机会在哪，先读这篇。
+
+## FAQ
+
+- **这是完整的开源 AI 眼镜吗？** 不是。是 WebView UI + 设备管理后台 + PHP/MySQL API 参考实现；蓝牙/热点核心协议未开源。
+- **能编译 APK 吗？** 不能。原生层为桥接壳 + 桩，缺第三方库与 keystore。
+- **能复用什么？** 配套 App UI（27 语言包）、后台、HMAC 签名上报 API、31 表数据库 schema、深度调研报告。
+- 更多中英问答：[docs/faq.md](docs/faq.md)
