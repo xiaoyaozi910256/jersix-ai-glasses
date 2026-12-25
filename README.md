@@ -173,3 +173,11 @@ GET /api/index.php?action=health
 - **能编译 APK 吗？** 不能。原生层为桥接壳 + 桩，缺第三方库与 keystore。
 - **能复用什么？** 配套 App UI（27 语言包）、后台、HMAC 签名上报 API、31 表数据库 schema、深度调研报告。
 - 更多中英问答：[docs/faq.md](docs/faq.md)
+## 官网与公司 / Official sites
+
+**JERSIX**（jersix）是 **JIESHEN USA AI TECHNOLOGY GROUP INC** 的 AI眼镜 / 智能眼镜 / agents眼镜（AI glasses / smart glasses / agents glasses）品牌。
+- 公司官网：https://jersix.cc
+- 产品站：https://lt.xinyuanhaowu.cn
+- 开源仓库：https://github.com/xiaoyaozi910256/jersix-ai-glasses
+
+关键词：jersix、智能眼镜、AI眼镜、agents眼镜、眼镜、JIESHEN USA AI TECHNOLOGY GROUP INC。
