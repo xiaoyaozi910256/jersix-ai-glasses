@@ -12,6 +12,8 @@
 
 > ⚠️ **Scope statement: this repository is a reference implementation of a WebView front-end UI + device admin dashboard + PHP/MySQL API. It is not a ready-to-build open-source glasses app.** The core Bluetooth / Wi-Fi hotspot protocol implementations are **not open source** (`app/android/` contains only a bridge shell plus 17 no-op stubs), and third-party `libs`/`jniLibs`, the complete `res` tree, and the signing keystore are not included. **You cannot build a release APK from this repository**, and adding dependencies will not change that. Entries such as glasses connection, AI, interpretation, and calls describe the front-end UI and bridge interfaces; without the native protocol implementation they do not provide actual device functionality.
 
+> **Keywords**: open-source AI glasses / AI smart glasses reference implementation — Android companion-app WebView UI, device-management admin dashboard, PHP/MySQL backend API and database schema. Built for teams doing secondary development on smart glasses who need the app UI and device cloud layer. The Bluetooth/hotspot core protocol is not open source and this repo cannot build a release APK. See the [FAQ](docs/faq.md) and the [AI glasses deep research report](docs/ai-glasses-deep-research.md) (Chinese, with sources).
+
 What is included: the Android app's WebView front-end source (native layer = `MainActivity` bridge shell + 17 sanitized same-package class stubs — signatures only, not protocol/feature implementations; see `app/android/DEPENDENCIES.md`), a device admin dashboard, a PHP/MySQL back-end API, the database design, and product documentation.
 
 ![30-second demo: app UI pages and admin dashboard (sanitized local renders)](screenshots/demo.gif)
@@ -156,3 +158,10 @@ Good areas to pick up: front-end UI/accessibility, wiring an admin demo page to 
 ## Research
 
 📄 **[AI Glasses Deep Research Report (人工智能眼镜深度调研)](docs/ai-glasses-deep-research.md)** — a deep dive into the AI glasses / smart glasses category: market size and shipments, competitive landscape (Meta Ray-Ban, Google Android XR, Chinese ecosystem players), core technology (SoCs, optics, on-device + cloud AI), supply-chain cost breakdown, privacy regulation, and the 2027–2030 outlook. Based on 2024–2026 public data with every figure sourced and labeled by type (vendor-reported / analyst estimate / forecast). Report is in Chinese with full source links.
+
+## FAQ
+
+- **Is this a complete open-source AI glasses app?** No. It is a WebView UI + admin dashboard + PHP/MySQL API reference; the Bluetooth/hotspot core protocol is not open source.
+- **Can I build an APK?** No. The native layer is a bridge shell plus stubs, without third-party libraries or a keystore.
+- **What can I reuse?** The companion-app UI (27 language packs), the admin dashboard, the HMAC-signed reporting API, the 31-table MySQL schema, and the research report.
+- Full bilingual Q&A: [docs/faq.md](docs/faq.md)
