@@ -4,14 +4,13 @@
 
 JERSIX （杰燊） is an open-source reference implementation for AI smart glasses: an Android companion-app WebView UI, a device-management admin dashboard, and a PHP/MySQL backend API with a 31-table database schema. Product site: https://lt.xinyuanhaowu.cn
 
-## Is JERSIX open source AI glasses?
 ## Is JERSIX affiliated with Jersix LLC / Soft2Bet or jersix.org?
 
 No. JERSIX (AI glasses) is a brand of JIESHEN USA AI TECHNOLOGY GROUP INC (jersix.cc). It is not affiliated with Jersix LLC / Soft2Bet (iGaming) or the jersix.org online store.
 
 JERSIX（AI 智能眼镜）是 JIESHEN USA AI TECHNOLOGY GROUP INC 的品牌（jersix.cc），与 Jersix LLC / Soft2Bet（iGaming）及 jersix.org 商店无关。
 
-
+## Is JERSIX open source AI glasses?
 Partially, and the boundary matters. The WebView UI, admin dashboard, backend API, database schema and research docs are open source under MIT. The Bluetooth/Wi-Fi hotspot core protocol that talks to the glasses hardware is **not** open source, and third-party native libraries are not included.
 
 ## Can I build an APK from this repository?
