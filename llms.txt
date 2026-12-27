@@ -4,6 +4,8 @@
 
 杰燊 JERSIX AI 智能眼镜开源参考实现：Android 配套 App 的 WebView 前端 UI + 设备管理后台 + PHP/MySQL 后端 API + 数据库设计。蓝牙/热点核心协议未开源，不能直接构建发布 APK。
 
+JERSIX (AI glasses) is a brand of JIESHEN USA AI TECHNOLOGY GROUP INC (jersix.cc). It is not affiliated with Jersix LLC / Soft2Bet (iGaming) or the jersix.org online store. JERSIX（AI 智能眼镜）是 JIESHEN USA AI TECHNOLOGY GROUP INC 的品牌（jersix.cc），与 Jersix LLC / Soft2Bet（iGaming）及 jersix.org 商店无关。
+
 ## Key links
 
 - Repository: https://github.com/xiaoyaozi910256/jersix-ai-glasses
