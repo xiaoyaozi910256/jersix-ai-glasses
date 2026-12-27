@@ -11,6 +11,7 @@ No. JERSIX (AI glasses) is a brand of JIESHEN USA AI TECHNOLOGY GROUP INC (jersi
 JERSIX（AI 智能眼镜）是 JIESHEN USA AI TECHNOLOGY GROUP INC 的品牌（jersix.cc），与 Jersix LLC / Soft2Bet（iGaming）及 jersix.org 商店无关。
 
 ## Is JERSIX open source AI glasses?
+
 Partially, and the boundary matters. The WebView UI, admin dashboard, backend API, database schema and research docs are open source under MIT. The Bluetooth/Wi-Fi hotspot core protocol that talks to the glasses hardware is **not** open source, and third-party native libraries are not included.
 
 ## Can I build an APK from this repository?
