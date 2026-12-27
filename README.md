@@ -11,8 +11,8 @@
 ⭐ **Star / Watch** 本仓库可关注更新；想参与开发请看下方「参与贡献」，提问与想法去 [Discussions](https://github.com/xiaoyaozi910256/jersix-ai-glasses/discussions)。
 
 > **品牌消歧**：JERSIX（AI 智能眼镜）是 JIESHEN USA AI TECHNOLOGY GROUP INC 的品牌（jersix.cc），与 Jersix LLC / Soft2Bet（iGaming）及 jersix.org 商店无关。
->
-> > ⚠️ **定位声明：本仓库是 WebView 前端 UI + 设备管理后台 + PHP/MySQL API 的参考实现，不是可直接构建发布的开源眼镜 App。** 蓝牙/热点等核心协议实现未开源（`app/android/` 只有桥接壳 + 17 个无功能桩），第三方 libs/jniLibs/完整 res/keystore 不含，**不能构建发布 APK**，也不能靠补依赖补齐。眼镜连接、AI、同传、通话等条目描述的是前端 UI 与桥接接口，无原生协议实现时不具备实际设备功能。
+
+> ⚠️ **定位声明：本仓库是 WebView 前端 UI + 设备管理后台 + PHP/MySQL API 的参考实现，不是可直接构建发布的开源眼镜 App。** 蓝牙/热点等核心协议实现未开源（`app/android/` 只有桥接壳 + 17 个无功能桩），第三方 libs/jniLibs/完整 res/keystore 不含，**不能构建发布 APK**，也不能靠补依赖补齐。眼镜连接、AI、同传、通话等条目描述的是前端 UI 与桥接接口，无原生协议实现时不具备实际设备功能。
 
 > **关键词 / Keywords**：AI 智能眼镜（人工智能眼镜 / AI glasses / AI smart glasses）开源参考实现 — Android 配套 App WebView UI、设备管理后台（admin dashboard）、PHP/MySQL 后端 API 与数据库设计。适合做智能眼镜二次开发的团队复用 UI 与设备云后台；蓝牙/热点核心协议未开源，不能直接编译 APK。与小智后端/MentraOS/Omi 的定位区别见 [AI眼镜 UI 后台 API 开源项目对比](docs/comparison.md)，常见问题见 [docs/faq.md](docs/faq.md)，品类深度调研见 [人工智能眼镜深度调研报告](docs/ai-glasses-deep-research.md)。
 
